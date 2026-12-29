@@ -1,7 +1,7 @@
 {
   "name": "Novex-client",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Novex Client, a Minecraft launcher for managing and launching Minecraft instances.",
   "author": "Wild",
   "homepage": "https://github.com/MySocksAreGone-Dev/Novex",
@@ -79,6 +79,7 @@
     },
     "nsis": {
       "oneClick": false,
+      "useZip": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,

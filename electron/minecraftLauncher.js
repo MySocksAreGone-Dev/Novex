@@ -620,7 +620,7 @@ async function launchPrepared({
         classpath,
         classpath_separator: path.delimiter,
         launcher_name: 'Novex Client',
-        launcher_version: '0.1.0',
+        launcher_version: '1.0.1',
         user_properties: '{}',
         auth_session: accessToken,
         clientid: '4df8fc45-5d5d-4d5d-ad5e-c98203479c15',
@@ -686,6 +686,8 @@ async function launchPrepared({
 
 
     if (!jvmArguments.some(arg => arg.startsWith('-Djava.library.path='))) jvmArguments.push(`-Djava.library.path=${nativesDirectory}`);
+
+    jvmArguments.push('-Dnovex.launcher.id=novex');
 
 
 

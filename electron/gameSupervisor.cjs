@@ -47,7 +47,7 @@ process.on('message', async message => {
     if (message.type !== 'launch' || game) return;
     clearTimeout(bootstrap);
     const { executable, args, cwd, secret } = message;
-    try { game = spawn(executable, args, { cwd, detached: true, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    try { game = spawn(executable, args, { cwd, env: { ...process.env, NOVEX_LAUNCHER: 'novex' }, detached: true, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch(error) { notify({type:'error',code:error.code,error:describeError(error,[secret])}); await flushNotifications(); if(process.connected) process.disconnect(); return; }
     streamDrains = [game.stdout, game.stderr].map(stream => new Promise(resolve => {
         stream.setEncoding('utf8');

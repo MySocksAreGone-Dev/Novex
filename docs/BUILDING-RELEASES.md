@@ -21,10 +21,10 @@ On Fedora 44, Debian, Ubuntu, or another supported Linux desktop:
 ```sh
 npm ci
 npm run check:electron
-npm run dist:linux
+npm run dist:linux:rpm
 ```
 
-This builds the x86_64 RPM under `release/`. Fedora build hosts need RPM build tools and `libxcrypt-compat` (`libcrypt.so.1`). The RPM installs on Fedora 44 and compatible RPM based distributions.
+This builds only the x86_64 RPM under `release/`. Fedora build hosts need RPM build tools and `libxcrypt-compat` (`libcrypt.so.1`). The RPM installs on Fedora 44 and compatible RPM based distributions.
 
 Install the package for your distribution:
 

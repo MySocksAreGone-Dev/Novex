@@ -41,7 +41,8 @@ import {
     createInstanceDirectory,
     deleteInstanceDirectory,
     getInstanceDirectory,
-    validateInstanceDirectory
+    validateInstanceDirectory,
+    writeNovexMarker
 } from "./instanceManager.js";
 
 import {
@@ -1125,6 +1126,7 @@ handle('minecraft:launch', async (_event, options) => {
     let phase = 'validate-instance';
     try {
         const validated = launchOptions(options);
+        await writeNovexMarker(validated.instanceDirectory);
         phase = 'resolve-launch-identity';
         identity = await getLaunchIdentity();
         phase = 'prepare-and-spawn';
