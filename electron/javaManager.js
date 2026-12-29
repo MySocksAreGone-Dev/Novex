@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { extractRuntime } from './runtimeArchive.js';
 import { listJava, discoverJava } from './platform.js';
 import { secureFetch } from './downloads.js';
-import { downloadToFile, checkSpace, transferContext } from './transfer.js';
+import { downloadToFile, checkSpace, transferContext, atomicWriteFile } from './transfer.js';
 import { getSettings } from './settings.js';
 import { resolveInside, safeSegment } from './pathSafety.js';
 const runtimeRoot = () => path.join(app.getPath('userData'), 'runtimes');
@@ -53,7 +53,7 @@ export async function chooseInstanceJava(directory, automatic) {
         if(!/^(java|javaw\.exe|java\.exe)$/i.test(path.basename(selected)) || !(await listJava(selected,true)).length)throw new Error('Choose a working 64-bit Java executable.');
     }
     await fs.mkdir(directory,{recursive:true});
-    await fs.writeFile(resolveInside(directory,'.novex-java.json'),JSON.stringify({path:selected}));
+    await atomicWriteFile(resolveInside(directory,'.novex-java.json'),JSON.stringify({path:selected}));
 }
 export async function resolveJava(required, directory, allowDownload=false) {
     const settings=await getSettings();
@@ -92,9 +92,11 @@ async function downloadJava(major) {
         const validated=await discoverJava(binary,major);
         transferContext.getStore()?.signal?.throwIfAborted();
         const destination=path.join(base,`java-${major}`);
-        // Never replace an existing runtime tree silently.
-        if(await fs.stat(destination).catch(()=>null))await fs.rename(destination,path.join(base,`.replaced-${major}-${crypto.randomUUID()}`));
-        await fs.rename(extracted,destination);
+        const previous=path.join(base,`.replaced-${major}-${crypto.randomUUID()}`);
+        const hasPrevious=!!(await fs.stat(destination).catch(()=>null));
+        if(hasPrevious)await fs.rename(destination,previous);
+        try {await fs.rename(extracted,destination);}
+        catch(error){if(hasPrevious)await fs.rename(previous,destination).catch(()=>{});throw error;}
         scanned=null;
         return {...validated,path:path.join(destination,homes[0],'bin',os==='windows'?'java.exe':'java'),source:'Novex Managed'};
     } finally {await fs.rm(temporary,{recursive:true,force:true});}
@@ -103,5 +105,5 @@ export async function useDetectedJava(directory,selected) {
     if(typeof selected!=='string'||selected.length>4096)throw new Error('Invalid Java selection.');
     if(selected && !(await scanJava()).some(java=>java.path===selected))throw new Error('Choose a detected Java runtime. Scan again if it moved.');
     await fs.mkdir(directory,{recursive:true});
-    await fs.writeFile(resolveInside(directory,'.novex-java.json'),JSON.stringify({path:selected}));
+    await atomicWriteFile(resolveInside(directory,'.novex-java.json'),JSON.stringify({path:selected}));
 }

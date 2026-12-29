@@ -244,9 +244,7 @@ export default function Sidebar({
 }
 
 
-/* =========================
-   ICONS
-   ========================= */
+
 
 function Icon({
     children

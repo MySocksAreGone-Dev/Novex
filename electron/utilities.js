@@ -13,6 +13,7 @@ import { directorySize, copyNewDirectory, crashHints } from './localFiles.js';
 import { getSettings, setDetectedJava } from './settings.js';
 import { secureFetch, verifyBuffer } from './downloads.js';
 import { validateModrinthVersion } from './contentValidation.js';
+import { atomicWriteFile, transferContext } from './transfer.js';
 const plans = new Map();
 let detectedJava = [];
 let busy = false;
@@ -22,7 +23,7 @@ async function hash(file) { const digest = crypto.createHash('sha1'); for await 
 export const utilitiesBusy = () => busy;
 async function open(file) { const error = await shell.openPath(file); if (error) throw new Error('The desktop could not open this location.'); }
 const backupsRoot = () => assertNoSymlinks(path.join(app.getPath('userData'), 'world-backups'));
-async function backup(root, instance, world, progress) {
+async function backup(root, instance, world, progress, signal) {
     safeSegment(world, 'world folder');
     const parent = resolveInside(backupsRoot(), instance.id);
     await fs.mkdir(parent, { recursive: true });
@@ -31,8 +32,10 @@ async function backup(root, instance, world, progress) {
     const staging = destination + '.partial';
     await fs.mkdir(staging);
     try {
-        await copyNewDirectory(resolveInside(root, `saves/${world}`), path.join(staging, 'world'), progress);
+        await copyNewDirectory(resolveInside(root, `saves/${world}`), path.join(staging, 'world'), progress, signal);
+        signal?.throwIfAborted();
         await fs.writeFile(path.join(staging, 'backup.json'), JSON.stringify({ format: 'novex-world-v1', world, createdAt: Date.now() }));
+        signal?.throwIfAborted();
         await fs.rename(staging, destination);
     } catch (error) { await fs.rm(staging, { recursive: true, force: true }); throw error; }
     return { message: 'World backed up. Backups are local folders; the original world was not changed.', entries: [] };
@@ -87,14 +90,16 @@ async function updateMod(root, id, instance) {
     if (!file.hashes?.sha512 && !file.hashes?.sha1) throw new Error('This update has no supported integrity hash.');
     const target = resolveInside(root, `mods/${file.filename}`);
     if (target !== current && await fs.stat(target).catch(error=>{if(error.code==='ENOENT')return null;throw error;})) throw new Error('The target mod file already exists. Review duplicate mods first.');
-    const response=await secureFetch(file.url); if(!response.ok) throw new Error('Mod download failed. The installed mod is unchanged.');
+    const signal=transferContext.getStore()?.signal;
+    const response=await secureFetch(file.url,{signal}); if(!response.ok) throw new Error('Mod download failed. The installed mod is unchanged.');
     const data=verifyBuffer(Buffer.from(await response.arrayBuffer()),file.hashes);
     const temporary=resolveInside(root,`mods/.novex-${crypto.randomUUID()}.tmp`);
     const old=resolveInside(root,`.novex-mod-backups/${crypto.randomUUID()}-${plan.filename}`);
     await fs.mkdir(path.dirname(old),{recursive:true});
-    await fs.writeFile(temporary,data,{flag:'wx'});
+    await atomicWriteFile(temporary,data,{signal,exclusive:true});
     try {
-        // Recheck after the network request, before touching the old file.
+
+        signal?.throwIfAborted();
         if(await hash(current)!==plan.hash) throw new Error('The installed mod changed during download.');
         await fs.rename(current,old);
         try { await fs.link(temporary,target); } catch(error) { await fs.rename(old,current); throw error; }
@@ -147,7 +152,7 @@ export async function runUtility(action, instance, input, { progress, running })
             let entries=[];try{entries=JSON.parse(await fs.readFile(file,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}return {entries:entries.map((r,i)=>({...r,id:String(i),detail:r.address}))};
         }
         if(!root)throw new Error('Select an instance.');
-        if(action==='clone') {const copy={id:crypto.randomUUID(),name:(instance.name+' Copy').slice(0,150),minecraftVersion:instance.minecraftVersion,loader:instance.loader,loaderVersion:instance.loaderVersion,createdAt:Date.now()};const destination=await getInstanceDirectory(copy);await copyNewDirectory(root,destination,progress);await fs.writeFile(resolveInside(destination,'instance.json'),JSON.stringify(copy));return {entries:[],instance:copy,message:'Instance cloned into a new directory.'};}
+        if(action==='clone') {const copy={id:crypto.randomUUID(),name:(instance.name+' Copy').slice(0,150),minecraftVersion:instance.minecraftVersion,loader:instance.loader,loaderVersion:instance.loaderVersion,createdAt:Date.now()};const destination=await getInstanceDirectory(copy),signal=transferContext.getStore()?.signal;try{await copyNewDirectory(root,destination,progress,signal);signal?.throwIfAborted();await fs.writeFile(resolveInside(destination,'instance.json'),JSON.stringify(copy));signal?.throwIfAborted();return {entries:[],instance:copy,message:'Instance cloned into a new directory.'};}catch(error){await fs.rm(destination,{recursive:true,force:true});throw error;}}
         if(action==='memory-save'){if(running())throw new Error('Stop Minecraft before changing memory.');await saveMemory(root,input.heapMiB);return {entries:[],message:'Memory saved for the next launch.'};}
         if(action==='performance'){const result=await performanceHealth(root,instance);result.entries.push(...(await crash(root)).entries);return result;}
         if(action==='health')return await health(root,instance);
@@ -168,7 +173,7 @@ export async function runUtility(action, instance, input, { progress, running })
         if(action==='updates'){plans.clear();return await modUpdates(root,instance);}
         if(action==='update')return await updateMod(root,input.id,instance);
         if(action==='worlds') {const saves=resolveInside(root,'saves');const entries=[];for(const item of await fs.readdir(saves,{withFileTypes:true}).catch(error=>{if(error.code==='ENOENT')return [];throw error;})){if(!item.isDirectory()||item.isSymbolicLink())continue;const folder=resolveInside(saves,item.name);entries.push({name:item.name,detail:new Date((await fs.stat(folder)).mtimeMs).toLocaleString(),size:await directorySize(folder)});}return {entries};}
-        if(action==='backup')return await backup(root,instance,input.name,progress);
+        if(action==='backup')return await backup(root,instance,input.name,progress,transferContext.getStore()?.signal);
         if(action==='world-open') {await open(resolveInside(root,`saves/${safeSegment(input.name)}`));return {entries:[]};}
         if(action==='screenshots') {const directory=resolveInside(root,'screenshots');const names=(await fs.readdir(directory).catch(error=>{if(error.code==='ENOENT')return [];throw error;})).filter(n=>/\.(png|jpe?g)$/i.test(n)).sort().reverse();const offset=Number.isSafeInteger(input.offset)&&input.offset>=0?input.offset:0;const entries=[];for(const name of names.slice(offset,offset+20)){const file=resolveInside(directory,name);const stat=await fs.stat(file);if(!stat.isFile())continue;let image=null;if(stat.size<=20*1024*1024){try{image=typeof nativeImage.createThumbnailFromPath==='function'?await nativeImage.createThumbnailFromPath(file,{width:240,height:160}):nativeImage.createFromPath(file).resize({width:240});}catch{/* Show filename if the OS cannot decode this image. */}}entries.push({name,detail:new Date(stat.mtimeMs).toLocaleString(),image:image && !image.isEmpty() ? image.toDataURL() : undefined});}return {entries,total:names.length};}
         if(['screenshot-open','screenshot-delete','screenshot-copy'].includes(action)){safeSegment(input.name);if(!/\.(png|jpe?g)$/i.test(input.name))throw new Error('Invalid screenshot.');const file=resolveInside(root,`screenshots/${input.name}`);if(action==='screenshot-delete')await fs.unlink(file);else if(action==='screenshot-copy')clipboard.writeText(file);else await open(file);return {entries:[]};}

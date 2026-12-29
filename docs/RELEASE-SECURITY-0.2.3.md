@@ -1,5 +1,8 @@
 # v0.2.3 security review — 2026-10-08
 
+Historical report for the 0.2.3 deployment state. Its remote-service findings
+and recommendations do not describe the current local-first client.
+
 - Reviewed both repositories and reachable Git history (378 blobs): no privileged credential candidates found. Public Microsoft application ID and Supabase anon configuration are intentional. Test credentials are synthetic.
 - Reviewed Electron trusted-sender IPC, renderer isolation/sandbox, denied permissions, secure session storage, token-redacted logging, appearance account boundaries, archive traversal checks, verified downloads and updater artifact selection.
 - Read-only live Supabase catalog/advisor review: all 11 application tables have RLS. Messages are scoped to participants; sending requires friendship. Admin membership and verified Minecraft linking cannot be written/called by normal users. Public badge lookup returns only verified Minecraft UUIDs and is intentionally public. Private no-policy tables deny direct client access. No production data/schema was modified.
@@ -12,3 +15,7 @@
 The v0.2.1 candidate was not published: its new archive audit did not normalize Windows paths. That check is corrected in v0.2.3; no prior tag was rewritten.
 
 The v0.2.2 candidate was also stopped before publication to normalize nested paths passed to the archive API. Portable root and nested-path checks now cover both path formats.
+# Historical report
+
+This report records the 0.2.3 deployment state. Its remote-service findings and
+recommendations do not describe the current local-first client.

@@ -1,7 +1,7 @@
 # Local launcher utilities
 
 This batch extends the existing renderer catalog, path registry, main-process file APIs,
-Java discovery, and Modrinth installer. Java version parsing now ignores the VM name “OpenJDK 64-Bit” instead of treating 64 as a Java major version. Existing accounts, storage locations and Home/Supabase systems are unchanged.
+Java discovery, and Modrinth installer. Java version parsing now ignores the VM name “OpenJDK 64-Bit” instead of treating 64 as a Java major version. Minecraft accounts, storage locations and local launcher settings are retained.
 
 ## Available
 

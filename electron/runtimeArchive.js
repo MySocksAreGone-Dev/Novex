@@ -25,8 +25,8 @@ export async function extractRuntime(archive,directory,format) {
         await tar.t({file:archive,strict:true,onReadEntry:entry=>{try{inspect(entry.path,entry.size,entry.type,entry.linkpath);}catch(error){failure ||= error;}}});
         if(failure)throw failure;
         await tar.x({file:archive,cwd:directory,strict:true,preservePaths:false,filter:(_name,entry)=>['File','Directory','OldFile'].includes(entry.type)});
-        // Materialize internal file links only after regular files have been extracted.
-        // No archive-controlled symlink can redirect subsequent writes outside the runtime.
+
+
         while(links.length) {
             let copied=0;
             for(let i=links.length-1;i>=0;i--){const link=links[i],source=resolveInside(directory,link.target,false),destination=resolveInside(directory,link.name,false);const stat=await fs.stat(source).catch(e=>{if(e.code==='ENOENT')return null;throw e;});if(!stat)continue;if(!stat.isFile())throw new Error('Runtime link must point to a regular file.');await fs.mkdir(path.dirname(destination),{recursive:true});await fs.copyFile(source,destination,fs.constants.COPYFILE_EXCL);links.splice(i,1);copied++;}

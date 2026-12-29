@@ -7,7 +7,7 @@ async function memory(pid){
     if(process.platform==='win32')return new Promise(resolve=>execFile('tasklist.exe',['/FI',`PID eq ${pid}`,'/FO','CSV','/NH'],{windowsHide:true,timeout:5000,maxBuffer:65536},(error,text)=>{if(error)return resolve(null);const columns=text.trim().match(/"([^"]*)"/g);if(!columns||Number(columns[1]?.replaceAll('"',''))!==pid)return resolve(null);const number=columns[4]?.replace(/\D/g,'');resolve(number?Number(number)*1024:null);}));
     return null;
 }
-// One sample every 30 seconds; only counters are persisted, never command arguments.
+
 exports.monitor=(pid,directory,heapMiB)=>{
     const state={startedAt:Date.now(),updatedAt:Date.now(),peakBytes:0,nearSamples:0,growthSamples:0,samples:0},file=path.join(directory,'.novex-performance.json');
     let last=0,closed=false,tail=Promise.resolve();

@@ -29,6 +29,13 @@ export function writeSecure(name, value) {
     writes.set(name, pending);
     return pending;
 }
+export async function removeSecure(name) {
+    await (writes.get(name) || Promise.resolve()).catch(() => {});
+    memory.delete(name);
+    const file = path.join(app.getPath('userData'), name + '.encrypted');
+    await fs.rm(file, { force: true });
+    await fs.rm(file + '.tmp', { force: true });
+}
 async function saveSecure(name, value) {
     memory.set(name, value);
     if (!await secureStorageAvailable()) return false;

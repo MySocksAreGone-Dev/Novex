@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { AUTH_SCHEME } from './authProtocol.js';
 const run = promisify(execFile);
 
-// Desktop Exec is not a shell command. Escape both desktop-string and Exec syntax.
+
 export function desktopArgument(value) {
     if (typeof value !== 'string' || /[\r\n\0]/.test(value)) throw new Error('Invalid application path.');
     return '"' + value.replace(/\\/g, '\\\\\\\\').replace(/"/g, '\\\\"').replace(/`/g, '\\\\`').replace(/\$/g, '\\\\$').replace(/%/g, '%%') + '"';
@@ -21,7 +21,7 @@ export async function ensureAuthProtocol(app, { env = process.env, executable = 
         if (!app.setAsDefaultProtocolClient(AUTH_SCHEME, executable, args)) throw new Error('Novex could not register Microsoft sign-in. Reinstall Novex and try again.');
         return;
     }
-    // APPIMAGE is the persistent outer file, unlike the temporary mounted process.execPath.
+
     const target = env.APPIMAGE || executable;
     const args = !app.isPackaged && entry ? [path.resolve(entry)] : [];
     await fs.access(target, fs.constants.X_OK);

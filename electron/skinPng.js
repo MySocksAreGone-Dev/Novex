@@ -6,8 +6,8 @@ function crc32(bytes) {
     for (const byte of bytes) { crc ^= byte; for (let bit=0;bit<8;bit++) crc=(crc>>>1)^((crc&1)?0xedb88320:0); }
     return (crc^0xffffffff)>>>0;
 }
-// Validate the complete PNG before decoding or uploading, including bounded
-// inflation, CRCs and scanline filters. No image processing dependency is needed.
+
+
 export function validateSkinPng(input) {
     const bytes=Buffer.from(input);
     const invalid=()=>{throw new Error('Invalid or corrupt PNG. Choose a valid Minecraft skin image.');};

@@ -338,7 +338,7 @@ function ModrinthMods({
                     <p
                         style={{
                             margin: "7px 0 0",
-                            color: "#777780",
+                            color: "rgb(119, 119, 128)",
                             fontSize: 13
                         }}
                     >
@@ -391,7 +391,7 @@ function ModrinthMods({
                         margin: 0,
                         fontSize: 25,
                         fontWeight: 750,
-                        color: "#f4f4f6"
+                        color: "rgb(244, 244, 246)"
                     }}
                 >
                     Mods
@@ -400,7 +400,7 @@ function ModrinthMods({
                 <p
                     style={{
                         margin: "7px 0 0",
-                        color: "#777780",
+                        color: "rgb(119, 119, 128)",
                         fontSize: 13
                     }}
                 >
@@ -459,7 +459,7 @@ function ModrinthMods({
                                     "rgba(124,58,237,0.10)",
                                 border:
                                     "1px solid rgba(124,58,237,0.18)",
-                                color: "#a78bfa"
+                                color: "rgb(167, 139, 250)"
                             }}
                         >
                             <CubeIcon />
@@ -472,7 +472,7 @@ function ModrinthMods({
                                 style={{
                                     fontSize: 13,
                                     fontWeight: 650,
-                                    color: "#e7e7eb"
+                                    color: "rgb(231, 231, 235)"
                                 }}
                             >
                                 Install to
@@ -482,7 +482,7 @@ function ModrinthMods({
                                 style={{
                                     marginTop: 3,
                                     fontSize: 11,
-                                    color: "#73737d"
+                                    color: "rgb(115, 115, 125)"
                                 }}
                             >
                                 Select an instance for
@@ -526,7 +526,7 @@ function ModrinthMods({
                                         : "1px solid rgba(255,255,255,0.08)",
                                 background:
                                     "rgba(255,255,255,0.035)",
-                                color: "#f5f5f5",
+                                color: "rgb(245, 245, 245)",
                                 cursor: "pointer",
                                 textAlign: "left",
                                 boxSizing: "border-box"
@@ -544,7 +544,7 @@ function ModrinthMods({
                                     flexShrink: 0,
                                     background:
                                         "rgba(124,58,237,0.12)",
-                                    color: "#a78bfa"
+                                    color: "rgb(167, 139, 250)"
                                 }}
                             >
                                 <CubeIcon small />
@@ -579,7 +579,7 @@ function ModrinthMods({
                                         style={{
                                             marginTop: 3,
                                             fontSize: 10.5,
-                                            color: "#777780"
+                                            color: "rgb(119, 119, 128)"
                                         }}
                                     >
                                         {
@@ -615,7 +615,7 @@ function ModrinthMods({
                                     zIndex: 100,
                                     padding: 7,
                                     borderRadius: 12,
-                                    background: "#151517",
+                                    background: "rgb(21, 21, 23)",
                                     border:
                                         "1px solid rgba(255,255,255,0.10)",
                                     boxShadow:
@@ -654,7 +654,7 @@ function ModrinthMods({
                                                     "1px solid rgba(255,255,255,0.08)",
                                                 background:
                                                     "rgba(255,255,255,0.035)",
-                                                color: "#f5f5f5",
+                                                color: "rgb(245, 245, 245)",
                                                 outline: "none",
                                                 boxSizing:
                                                     "border-box",
@@ -685,7 +685,7 @@ function ModrinthMods({
                                                 textAlign:
                                                     "center",
                                                 color:
-                                                    "#777780",
+                                                    "rgb(119, 119, 128)",
                                                 fontSize: 11.5
                                             }}
                                         >
@@ -748,7 +748,7 @@ function ModrinthMods({
                                                                     ? "rgba(124,58,237,0.11)"
                                                                     : "transparent",
                                                             color:
-                                                                "#f5f5f5",
+                                                                "rgb(245, 245, 245)",
                                                             cursor:
                                                                 "pointer",
                                                             textAlign:
@@ -777,8 +777,8 @@ function ModrinthMods({
                                                                         : "rgba(255,255,255,0.045)",
                                                                 color:
                                                                     active
-                                                                        ? "#a78bfa"
-                                                                        : "#888892"
+                                                                        ? "rgb(167, 139, 250)"
+                                                                        : "rgb(136, 136, 146)"
                                                             }}
                                                         >
                                                             <CubeIcon small />
@@ -814,7 +814,7 @@ function ModrinthMods({
                                                                     marginTop: 3,
                                                                     fontSize: 10,
                                                                     color:
-                                                                        "#73737d"
+                                                                        "rgb(115, 115, 125)"
                                                                 }}
                                                             >
                                                                 {
@@ -894,7 +894,7 @@ function ModrinthMods({
                             "1px solid rgba(255,255,255,0.08)",
                         background:
                             "rgba(255,255,255,0.035)",
-                        color: "#f5f5f5",
+                        color: "rgb(245, 245, 245)",
                         outline: "none",
                         boxSizing: "border-box",
                         fontSize: 12.5
@@ -918,8 +918,8 @@ function ModrinthMods({
                                 : "rgba(124,58,237,0.15)",
                         color:
                             loading
-                                ? "#777780"
-                                : "#c4b5fd",
+                                ? "rgb(119, 119, 128)"
+                                : "rgb(196, 181, 253)",
                         fontSize: 12,
                         fontWeight: 650,
                         cursor:
@@ -1073,7 +1073,7 @@ function ModrinthMods({
                                                     border:
                                                         "1px solid rgba(124,58,237,0.18)",
                                                     color:
-                                                        "#a78bfa"
+                                                        "rgb(167, 139, 250)"
                                                 }}
                                             >
                                                 <CubeIcon />
@@ -1096,7 +1096,7 @@ function ModrinthMods({
                                                     fontWeight:
                                                         700,
                                                     color:
-                                                        "#ededf0",
+                                                        "rgb(237, 237, 240)",
                                                     overflow:
                                                         "hidden",
                                                     textOverflow:
@@ -1116,7 +1116,7 @@ function ModrinthMods({
                                                     marginTop: 5,
                                                     fontSize: 10.5,
                                                     color:
-                                                        "#70707a"
+                                                        "rgb(112, 112, 122)"
                                                 }}
                                             >
                                                 {
@@ -1140,7 +1140,7 @@ function ModrinthMods({
                                             lineHeight:
                                                 1.55,
                                             color:
-                                                "#85858e",
+                                                "rgb(133, 133, 142)",
                                             display:
                                                 "-webkit-box",
                                             WebkitLineClamp:
@@ -1186,8 +1186,8 @@ function ModrinthMods({
                                                     : "rgba(124,58,237,0.13)",
                                             color:
                                                 isInstalling
-                                                    ? "#73737d"
-                                                    : "#c4b5fd",
+                                                    ? "rgb(115, 115, 125)"
+                                                    : "rgb(196, 181, 253)",
                                             fontSize: 11.5,
                                             fontWeight: 650,
                                             cursor:
@@ -1219,9 +1219,7 @@ function ModrinthMods({
 }
 
 
-/* =========================================================
-   ICONS
-   ========================================================= */
+
 
 function CubeIcon({
     small = false
@@ -1298,7 +1296,7 @@ function CheckIcon() {
             height="15"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#a78bfa"
+            stroke="rgb(167, 139, 250)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -1322,7 +1320,7 @@ function SearchIcon() {
             height="14"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#777780"
+            stroke="rgb(119, 119, 128)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"

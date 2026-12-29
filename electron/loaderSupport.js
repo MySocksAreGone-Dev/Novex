@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import {resolveInside} from './pathSafety.js';
 export async function prepareLoaderClient(directory) {
-    // Official installers require a launcher profile, even in an isolated Novex
-    // instance. Never copy account data or overwrite an existing profile.
+
+
     await fs.writeFile(resolveInside(directory,'launcher_profiles.json'),JSON.stringify({profiles:{}}),{flag:'wx'})
         .catch(error=>{if(error.code!=='EEXIST')throw error;});
 }

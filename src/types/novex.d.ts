@@ -68,9 +68,8 @@ declare global {
 
             contentInstalled(instance:MinecraftInstance):Promise<{projectId:string;versionId:string;name:string}[]>;
             imports: { choose(kind:'folder'|'pack'):Promise<ImportSource[]>; detect():Promise<ImportSource[]>; drop(file:File):Promise<ImportSource[]>; start(id:string,override:{minecraftVersion?:string;includeOptional?:boolean;loader?:string;loaderVersion?:string},duplicate:boolean):Promise<MinecraftInstance>; project(id:string,version:string):Promise<ImportSource> };
-            activity: { list():Promise<import('../services/activity').ActivityJob[]>; install(instance:MinecraftInstance,companion?:boolean):Promise<string>; cancel(id:string):Promise<boolean>; retry(id:string):Promise<string>; onChanged(callback:(jobs:import('../services/activity').ActivityJob[])=>void):()=>void };
+            activity: { list():Promise<import('../services/activity').ActivityJob[]>; install(instance:MinecraftInstance):Promise<string>; cancel(id:string):Promise<boolean>; retry(id:string):Promise<string>; dismiss(id:string):Promise<boolean>; clearHistory():Promise<number>; onChanged(callback:(jobs:import('../services/activity').ActivityJob[])=>void):()=>void };
             java: { use(instance:MinecraftInstance,selected:string):Promise<void>; list():Promise<{path:string;major:number;source:string}[]>; required(version:string):Promise<number>; install(major:number):Promise<string>; choose(instance:MinecraftInstance,automatic:boolean):Promise<void> };
-            companion: { status(instance:Partial<MinecraftInstance>,force?:boolean):Promise<import('../components/CompanionCard').CompanionStatus>; install(instance:MinecraftInstance,dependencies:boolean):Promise<string>; remove(instance:MinecraftInstance):Promise<boolean> };
             instanceStates(instances:MinecraftInstance[]):Promise<{id:string;status:string}[]>;
             overview(instance:MinecraftInstance):Promise<{state:{status:string;error?:string};required?:number;java?:{major:number;path:string;source:string};error?:string;mods:number;customJava:string}>;
             openLogs():Promise<string>;
@@ -79,6 +78,7 @@ declare global {
             updates: { status():Promise<UpdateStatus>; later():Promise<UpdateStatus>; preferences(input:{automatic:boolean;prereleases:boolean}):Promise<UpdateStatus>; install():Promise<void>; onChanged(callback:(status:UpdateStatus)=>void):()=>void; download(format:string):Promise<string>; openFolder():Promise<string>; check: () => Promise<UpdateStatus>; open: () => Promise<void> };
             openExternal: (url: string) => Promise<void>;
             settings: {
+                setPrivacy(input:Pick<LauncherSettings,"trackPlaytime"|"discordEnabled"|"discordApplicationId">):Promise<LauncherSettings>;
                 get(): Promise<LauncherSettings>;
                 setLaunch(input:Pick<LauncherSettings,"automaticJava"|"launchBehavior">):Promise<LauncherSettings>;
                 chooseJava(): Promise<LauncherSettings>;
@@ -86,7 +86,6 @@ declare global {
                 chooseStorage(): Promise<LauncherSettings>;
                 setBackground(input: Pick<LauncherSettings, 'backgroundMode' | 'backgroundNotification'>): Promise<LauncherSettings>;
             };
-            socialSession: { read(): Promise<string | null>; write(value: string): Promise<boolean> };
             minecraftAccounts: {
                 list(): Promise<MinecraftAccountsState>;
                 login(): Promise<MinecraftAccountsState>;
@@ -99,9 +98,7 @@ declare global {
             };
 
 
-            /*
-             * INSTANCES
-             */
+
 
             instances: {
 
@@ -128,9 +125,7 @@ declare global {
             };
 
 
-            /*
-             * FILE MANAGER
-             */
+
 
             files: {
 
@@ -210,9 +205,7 @@ declare global {
             };
 
 
-            /*
-             * MODS
-             */
+
 
             mods: {
                 installedProjects(instance: MinecraftInstance): Promise<string[]>;
@@ -246,9 +239,7 @@ declare global {
             };
 
 
-            /*
-             * MODPACKS
-             */
+
 
             modpacks: {
 
@@ -279,9 +270,7 @@ declare global {
             };
 
 
-            /*
-             * RESOURCE PACKS
-             */
+
 
             resourcepacks: {
 
@@ -302,9 +291,7 @@ declare global {
             };
 
 
-            /*
-             * MINECRAFT
-             */
+
 
             minecraft: {
                 status(): Promise<{ state: MinecraftState; lastError?: string; instanceId?: string; instanceDirectory?: string; accountId?: string }>;
@@ -336,9 +323,7 @@ declare global {
                     Promise<boolean>;
 
 
-                /*
-                 * MINECRAFT CONSOLE
-                 */
+
 
                 openConsole(
                     instanceName:
@@ -357,9 +342,7 @@ declare global {
                 ): () => void;
 
 
-                /*
-                 * INSTALL PROGRESS
-                 */
+
 
                 onInstallProgress(
 
@@ -373,9 +356,7 @@ declare global {
                 ): () => void;
 
 
-                /*
-                 * LAUNCH
-                 */
+
 
                 launch(
 
@@ -392,30 +373,26 @@ declare global {
 
                         instanceId?: string;
 
+                        name?: string;
+
                     }
 
                 ): Promise<boolean>;
 
 
-                /*
-                 * STOP
-                 */
+
 
                 stop():
                     Promise<boolean>;
 
 
-                /*
-                 * RUNNING CHECK
-                 */
+
 
                 isRunning():
                     Promise<boolean>;
 
 
-                /*
-                 * MINECRAFT LOGS
-                 */
+
 
                 onLog(
 
@@ -429,9 +406,7 @@ declare global {
                 ): () => void;
 
 
-                /*
-                 * MINECRAFT STATE
-                 */
+
 
                 onState(
 

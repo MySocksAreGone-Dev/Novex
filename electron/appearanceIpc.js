@@ -16,8 +16,8 @@ export function registerAppearance(handle){
         const raw=await fs.readFile(file);validateSkinPng(raw);
         const decoded=nativeImage.createFromBuffer(raw);
         if(decoded.isEmpty())throw new Error('This PNG could not be decoded. Choose another skin image.');
-        // Normalize through Electron's image decoder: strips metadata and keeps
-        // saved public texture files small, without touching the original file.
+
+
         return service.prepare(id,decoded.toPNG(),path.basename(file,'.png'));
     });
     handle('minecraft-appearance:upload',(_event,id,draft,model)=>service.applyUpload(id,draft,model));

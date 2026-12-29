@@ -2,8 +2,7 @@ import { replacePackSelection, shaderSupport } from './contentConfig.js';
 import crypto from 'node:crypto';
 import { inspectPack, installPackContent } from './packArchive.js';
 import { writeInstallState } from './installationState.js';
-import { transferContext } from './transfer.js';
-import { downloadBytes } from './transfer.js';
+import { transferContext, downloadBytes, atomicWriteFile } from './transfer.js';
 import { identifyInstalledMods } from './modIdentity.js';
 import { validateModrinthVersion } from "./contentValidation.js";
 import { installMinecraft } from "./minecraftInstaller.js";
@@ -17,9 +16,7 @@ const API =
     "https://api.modrinth.com/v2";
 
 
-/*
- * GET JSON
- */
+
 
 async function json(
     url
@@ -27,7 +24,8 @@ async function json(
 
     const response =
         await fetch(
-            url
+            url,
+            {signal:transferContext.getStore()?.signal}
         );
 
 
@@ -45,9 +43,7 @@ async function json(
 }
 
 
-/*
- * DOWNLOAD FILE
- */
+
 
 async function download(
     url, hashes
@@ -57,9 +53,7 @@ async function download(
 }
 
 
-/*
- * GET COMPATIBLE VERSIONS
- */
+
 
 async function versions(
 
@@ -96,11 +90,7 @@ async function versions(
     }
 
 
-    /*
-     * Only apply loader filtering
-     * when installing a loader-based
-     * project such as a mod.
-     */
+
 
     if (
 
@@ -131,9 +121,7 @@ async function versions(
 }
 
 
-/*
- * PREVENT ../ PATH ESCAPES
- */
+
 
 const safeTarget = (root, relative) => resolveInside(root, relative, false);
 
@@ -174,7 +162,7 @@ async function installModChecked({
 
         const existing = existingMods.find(entry=>entry.version.project_id===id);
         if(existing) {
-            if(id===projectId) return; // Already installed, including disabled files.
+            if(id===projectId) return;
             if(!existing.enabled) throw new Error(`Required dependency ${existing.name} is disabled. Enable it in Installed mods first.`);
             validateModrinthVersion(existing.version,id,gameVersion,loader);
             if(forcedVersionId && existing.version.id!==forcedVersionId) throw new Error(`Required dependency ${existing.name} needs a different version. Review mod updates first.`);
@@ -201,10 +189,7 @@ async function installModChecked({
         let availableVersions;
 
 
-        /*
-         * If a version was explicitly
-         * selected, get that exact version.
-         */
+
 
         if (forcedVersionId) {
 
@@ -258,9 +243,7 @@ async function installModChecked({
         installed.add(cacheKey);
 
 
-        /*
-         * Install required dependencies first.
-         */
+
 
         for (
 
@@ -299,9 +282,7 @@ async function installModChecked({
         }
 
 
-        /*
-         * Find the main downloadable file.
-         */
+
 
         const file =
 
@@ -357,27 +338,7 @@ async function installModChecked({
         );
 
 
-        await fs.writeFile(
-
-            safeTarget(
-
-                instanceDirectory,
-
-                path.join(
-
-                    "mods",
-
-                    path.basename(
-                        file.filename
-                    )
-
-                )
-
-            ),
-
-            data, {flag:"wx"}
-
-        );
+        await atomicWriteFile(destination,data,{exclusive:true});
 
     }
 
@@ -397,9 +358,7 @@ async function installModChecked({
 }
 
 
-/*
- * INSTALL FAVORITE MODS
- */
+
 
 export async function installFavorites({
 
@@ -440,9 +399,7 @@ export async function installFavorites({
 }
 
 
-/*
- * INSTALL MODPACK
- */
+
 
 export async function installModpack({
 
@@ -467,9 +424,7 @@ export async function installModpack({
     }
 
 
-    /*
-     * Get the exact selected version.
-     */
+
 
     const version =
         await json(
@@ -528,9 +483,7 @@ export async function installModpack({
 }
 
 
-/*
- * INSTALL RESOURCE PACK
- */
+
 
 export async function installResourcePack({
 
@@ -545,10 +498,7 @@ export async function installResourcePack({
 
 }) {
 
-    /*
-     * Get the exact selected version
-     * when the UI supplied one.
-     */
+
 
     if(!['resourcepack','shader'].includes(kind))throw new Error('Invalid pack type.');
     const folder=kind==='shader'?'shaderpacks':'resourcepacks';
@@ -601,9 +551,7 @@ export async function installResourcePack({
 
     validateModrinthVersion(version, projectId, gameVersion, kind==='shader'&&await shaderSupport(instanceDirectory)?'iris':undefined);
 
-    /*
-     * Find the primary file.
-     */
+
 
     const file =
 
@@ -628,10 +576,7 @@ export async function installResourcePack({
     }
 
 
-    /*
-     * Resource packs should normally
-     * be ZIP files.
-     */
+
 
     if (
 
@@ -650,9 +595,7 @@ export async function installResourcePack({
     }
 
 
-    /*
-     * Download the resource pack.
-     */
+
 
     const data =
         await download(
@@ -662,11 +605,7 @@ export async function installResourcePack({
         );
 
 
-    /*
-     * Minecraft resource packs belong
-     * inside the instance/resourcepacks
-     * directory.
-     */
+
 
     const resourcePacksDirectory =
         safeTarget(
@@ -689,11 +628,7 @@ export async function installResourcePack({
     );
 
 
-    /*
-     * Use only the filename supplied by
-     * Modrinth. This prevents a malicious
-     * path such as ../../something.exe.
-     */
+
 
     const filename =
         path.basename(

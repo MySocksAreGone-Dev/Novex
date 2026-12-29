@@ -1,4 +1,4 @@
-// No service response bodies are logged or forwarded to the renderer.
+
 export class AuthError extends Error {
     constructor(message, stage, status = 0, serviceCode = '') { super(message); this.stage = stage; this.status = status; this.serviceCode = serviceCode; }
 }

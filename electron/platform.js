@@ -40,7 +40,7 @@ export async function listJava(manual = '', onlyManual = false) {
     for (let candidate of [...new Set(candidates)]) {
         try {
             if ((await fs.stat(candidate)).isDirectory()) candidate = path.join(candidate, 'bin', binary);
-            // javaw does not reliably expose -version output on Windows.
+
             const probe = candidate.replace(/javaw\.exe$/i, 'java.exe');
             const { stdout, stderr } = await execute(probe, ['-XshowSettings:properties', '-version'], { timeout: 5000, windowsHide: true, maxBuffer: 65536 });
             const output = stdout + stderr;
@@ -56,13 +56,13 @@ export async function discoverJava(manual = '', required = 8) {
     const found = await listJava(manual, true);
     const exact = found.find(java => java.major === required);
     if (exact) return exact;
-    // Prefer the metadata's major: older Minecraft often fails with newer Java.
+
     if (found.length) throw new Error(`Minecraft requires Java ${required} (64-bit). Found Java ${[...new Set(found.map(j => j.major))].join(', ')}. Select a compatible Java in Settings.`);
     throw new Error(manual ? 'The selected Java could not run. Check its path and executable permissions in Settings.' : `Java ${required} (64-bit) was not found. Install it for your user or select an existing Java in Settings.`);
 }
 
-// Keep Windows command lines short without shell quoting; Java resolves these
-// paths against the instance cwd. Linux retains its existing absolute paths.
+
+
 export function launchClasspath(entries, cwd, platform = process.platform) {
     const paths = platform === 'win32' ? path.win32 : path.posix;
     return entries.map(entry => platform === 'win32' ? paths.relative(cwd, entry) : entry).join(paths.delimiter);

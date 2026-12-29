@@ -1,7 +1,7 @@
 import { resolveJava } from './javaManager.js';
 import { transferContext } from './transfer.js';
 import { writeInstallState } from './installationState.js';
-import { downloadToFile, parallelFiles, checkSpace } from './transfer.js';
+import { downloadToFile, parallelFiles, checkSpace, atomicWriteFile } from './transfer.js';
 import { prepareLoaderClient, neoForgeVersionPrefix } from './loaderSupport.js';
 import { secureFetch as fetch } from "./downloads.js";
 import { installNatives, nativeArtifact, applicableLibraries, downloadLibraryArtifact, ensureLibraryArtifacts } from "./natives.js";
@@ -13,11 +13,7 @@ import crypto from "crypto";
 import { spawn } from "child_process";
 
 
-/*
- * ============================================================
- * OFFICIAL METADATA SOURCES
- * ============================================================
- */
+
 
 const VERSION_MANIFEST =
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -41,11 +37,7 @@ let currentInstallController = null;
 let currentRequiredJava = 8;
 
 
-/*
- * ============================================================
- * BASIC HTTP HELPERS
- * ============================================================
- */
+
 
 async function downloadJson(url, expectedSha1) {
     const response = await fetch(url, { signal: currentInstallController?.signal });
@@ -75,21 +67,9 @@ async function downloadText(url) {
 }
 
 
-/*
- * ============================================================
- * SHA-1 HELPERS
- * ============================================================
- */
 
-/*
- * ============================================================
- * GENERIC FILE DOWNLOAD
- * ============================================================
- *
- * Existing valid files are reused.
- *
- * Nothing is deleted automatically.
- */
+
+
 
 async function downloadFile(
     url,
@@ -107,13 +87,7 @@ async function downloadFile(
 }
 
 
-/*
- * ============================================================
- * DIRECTORY CREATION
- * ============================================================
- *
- * We intentionally do NOT delete anything here.
- */
+
 
 async function createMinecraftDirectories(
     instanceDirectory
@@ -167,11 +141,7 @@ async function createMinecraftDirectories(
 }
 
 
-/*
- * ============================================================
- * OS LIBRARY RULES
- * ============================================================
- */
+
 
 const isLibraryAllowed = rulesAllowed;
 
@@ -393,11 +363,7 @@ async function installProfileLibrary({
 }
 
 
-/*
- * ============================================================
- * INSTALL VANILLA MINECRAFT
- * ============================================================
- */
+
 
 async function installVanilla({
     version,
@@ -419,9 +385,7 @@ async function installVanilla({
     });
 
 
-    /*
-     * Mojang version manifest.
-     */
+
 
     const manifest =
         await downloadJson(
@@ -445,9 +409,7 @@ async function installVanilla({
     }
 
 
-    /*
-     * Version JSON.
-     */
+
 
     const versionData =
         await downloadJson(
@@ -473,9 +435,7 @@ async function installVanilla({
     );
 
 
-    /*
-     * Vanilla version directory.
-     */
+
 
     const versionDirectory =
         path.join(
@@ -493,33 +453,12 @@ async function installVanilla({
     );
 
 
-    /*
-     * Save the official version JSON.
-     */
-
-    await fs.writeFile(
-
-        path.join(
-            versionDirectory,
-            `${version}.json`
-        ),
-
-        JSON.stringify(
-            versionData,
-            null,
-            2
-        ),
-
-        "utf8"
-
-    );
 
 
-    /*
-     * --------------------------------------------------------
-     * CLIENT JAR
-     * --------------------------------------------------------
-     */
+    await atomicWriteFile(path.join(versionDirectory,`${version}.json`),JSON.stringify(versionData,null,2));
+
+
+
 
     const client =
         versionData.downloads?.client;
@@ -611,11 +550,7 @@ async function installVanilla({
     }
 
 
-    /*
-     * --------------------------------------------------------
-     * LIBRARIES
-     * --------------------------------------------------------
-     */
+
 
     const libraries =
         versionData.libraries || [];
@@ -682,11 +617,7 @@ async function installVanilla({
     });
 
 
-    /*
-     * --------------------------------------------------------
-     * ASSET INDEX
-     * --------------------------------------------------------
-     */
+
 
     const assetIndex =
         versionData.assetIndex;
@@ -734,12 +665,7 @@ async function installVanilla({
         );
 
 
-        /*
-         * Read the asset index directly from disk.
-         *
-         * This avoids unnecessarily downloading it a second
-         * time from Mojang.
-         */
+
 
         const assetIndexRaw =
             await fs.readFile(
@@ -851,12 +777,6 @@ async function installVanilla({
 
 }
 
-
-/*
- * ============================================================
- * FABRIC
- * ============================================================
- */
 
 async function getFabricLoaderVersion(
     minecraftVersion
@@ -979,12 +899,6 @@ async function installFabric({
 }
 
 
-/*
- * ============================================================
- * QUILT
- * ============================================================
- */
-
 async function getQuiltLoaderVersion(
     minecraftVersion
 ) {
@@ -1106,11 +1020,7 @@ async function installQuilt({
 }
 
 
-/*
- * ============================================================
- * LOADER PROFILE LIBRARIES
- * ============================================================
- */
+
 
 async function installProfileLibraries({
     profile,
@@ -1189,11 +1099,7 @@ async function installProfileLibraries({
 }
 
 
-/*
- * ============================================================
- * FABRIC / QUILT PROFILE MERGING
- * ============================================================
- */
+
 
 async function installLoaderProfile({
     profile,
@@ -1242,9 +1148,7 @@ async function installLoaderProfile({
         );
 
 
-    /*
-     * Install loader libraries.
-     */
+
 
     await installProfileLibraries({
 
@@ -1262,9 +1166,7 @@ async function installLoaderProfile({
     });
 
 
-    /*
-     * Clone vanilla profile.
-     */
+
 
     const merged =
         JSON.parse(
@@ -1274,18 +1176,14 @@ async function installLoaderProfile({
         );
 
 
-    /*
-     * Profile ID.
-     */
+
 
     const profileId =
         profile.id ||
         `${loader}-loader-${loaderVersion}-${version}`;
 
 
-    /*
-     * Main class.
-     */
+
 
     safeSegment(profileId, "loader profile");
 
@@ -1299,9 +1197,7 @@ async function installLoaderProfile({
     }
 
 
-    /*
-     * Libraries.
-     */
+
 
     const existingLibraries =
         Array.isArray(
@@ -1328,9 +1224,7 @@ async function installLoaderProfile({
     ];
 
 
-    /*
-     * JVM arguments.
-     */
+
 
     if (
         profile.arguments?.jvm
@@ -1350,9 +1244,7 @@ async function installLoaderProfile({
     }
 
 
-    /*
-     * Game arguments.
-     */
+
 
     if (
         profile.arguments?.game
@@ -1372,9 +1264,7 @@ async function installLoaderProfile({
     }
 
 
-    /*
-     * Old-style arguments.
-     */
+
 
     if (
         profile.minecraftArguments
@@ -1386,9 +1276,7 @@ async function installLoaderProfile({
     }
 
 
-    /*
-     * Loader metadata.
-     */
+
 
     merged.id =
         profileId;
@@ -1400,9 +1288,7 @@ async function installLoaderProfile({
         version;
 
 
-    /*
-     * Save profile.
-     */
+
 
     const loaderDirectory =
         path.join(
@@ -1437,24 +1323,10 @@ async function installLoaderProfile({
         );
 
 
-    await fs.writeFile(
-
-        loaderJsonPath,
-
-        JSON.stringify(
-            merged,
-            null,
-            2
-        ),
-
-        "utf8"
-
-    );
+    await atomicWriteFile(loaderJsonPath,JSON.stringify(merged,null,2));
 
 
-    /*
-     * Some loader profiles provide a client JAR.
-     */
+
 
     if (
         profile.downloads?.client
@@ -1492,26 +1364,12 @@ async function installLoaderProfile({
 }
 
 
-/*
- * ============================================================
- * JAVA EXECUTABLE
- * ============================================================
- */
 
 
 
 
-/*
- * ============================================================
- * RUN JAVA INSTALLER
- * ============================================================
- *
- * Used by Forge and NeoForge.
- *
- * The installer is executed inside the instance directory.
- *
- * We do NOT delete anything before or after running it.
- */
+
+
 
 async function runJavaInstaller({
     installerPath,
@@ -1709,11 +1567,7 @@ async function runJavaInstaller({
 }
 
 
-/*
- * ============================================================
- * FORGE VERSION RESOLUTION
- * ============================================================
- */
+
 
 async function getForgeLoaderVersion(
     minecraftVersion
@@ -1729,9 +1583,7 @@ async function getForgeLoaderVersion(
         promotions.promos || {};
 
 
-    /*
-     * Prefer the recommended Forge build.
-     */
+
 
     const recommended =
         promos[
@@ -1744,9 +1596,7 @@ async function getForgeLoaderVersion(
     }
 
 
-    /*
-     * Fall back to latest.
-     */
+
 
     const latest =
         promos[
@@ -1766,11 +1616,7 @@ async function getForgeLoaderVersion(
 }
 
 
-/*
- * ============================================================
- * FORGE INSTALLATION
- * ============================================================
- */
+
 
 async function installForge({
     version,
@@ -1863,10 +1709,7 @@ async function installForge({
     );
 
 
-    /*
-     * Forge's official installer installs a client profile
-     * and its required libraries into the supplied directory.
-     */
+
 
     await runJavaInstaller({
 
@@ -1890,14 +1733,7 @@ async function installForge({
     });
 
 
-    /*
-     * Forge normally creates:
-     *
-     * versions/<forge-version>/<forge-version>.json
-     *
-     * Find the generated profile instead of assuming a
-     * particular naming format.
-     */
+
 
     const profileId =
         await findLoaderProfile(
@@ -1922,11 +1758,7 @@ async function installForge({
 }
 
 
-/*
- * ============================================================
- * NEOFORGE VERSION RESOLUTION
- * ============================================================
- */
+
 
 function extractVersionsFromMavenMetadata(
     xml
@@ -1988,14 +1820,7 @@ async function getNeoForgeLoaderVersion(
         );
 
 
-    /*
-     * NeoForge 1.21.x uses a 21.x loader series.
-     *
-     * Examples:
-     *
-     * Minecraft 1.21.1  -> 21.1.x
-     * Minecraft 1.21.11 -> 21.11.x
-     */
+
 
     const prefix = neoForgeVersionPrefix(minecraftVersion);
 
@@ -2019,10 +1844,7 @@ async function getNeoForgeLoaderVersion(
     }
 
 
-    /*
-     * Maven metadata is normally ordered, but sorting
-     * numerically gives us a safer result.
-     */
+
 
     compatible.sort(
         compareVersionStrings
@@ -2036,11 +1858,7 @@ async function getNeoForgeLoaderVersion(
 }
 
 
-/*
- * ============================================================
- * NEOFORGE INSTALLATION
- * ============================================================
- */
+
 
 async function installNeoForge({
     version,
@@ -2129,9 +1947,7 @@ async function installNeoForge({
     );
 
 
-    /*
-     * NeoForge's official installer uses --install-client.
-     */
+
 
     await runJavaInstaller({
 
@@ -2178,11 +1994,7 @@ async function installNeoForge({
 }
 
 
-/*
- * ============================================================
- * VERSION STRING COMPARISON
- * ============================================================
- */
+
 
 function compareVersionStrings(
     a,
@@ -2253,10 +2065,7 @@ function compareVersionStrings(
     }
 
 
-    /*
-     * If numeric versions are equal, put beta/
-     * release candidates after the base release.
-     */
+
 
     return a.localeCompare(
         b,
@@ -2270,15 +2079,7 @@ function compareVersionStrings(
 }
 
 
-/*
- * ============================================================
- * FIND LOADER PROFILE
- * ============================================================
- *
- * Forge and NeoForge installers decide their own profile
- * naming. We inspect the versions directory instead of
- * hardcoding a fragile filename.
- */
+
 
 async function findLoaderProfile(
     instanceDirectory,
@@ -2334,10 +2135,7 @@ async function findLoaderProfile(
             directoryName.toLowerCase();
 
 
-        /*
-         * Only inspect profiles that appear to belong
-         * to this loader.
-         */
+
 
         const matchesLoader =
             loader === "forge"
@@ -2377,10 +2175,7 @@ async function findLoaderProfile(
                 );
 
 
-            /*
-             * Prefer profiles that inherit from the
-             * requested Minecraft version.
-             */
+
 
             if(profile.inheritsFrom !== minecraftVersion) continue;
             let score = 0;
@@ -2418,10 +2213,6 @@ async function findLoaderProfile(
 
         } catch {
 
-            /*
-             * Ignore unrelated/broken JSON files.
-             */
-
         }
 
     }
@@ -2452,11 +2243,7 @@ async function findLoaderProfile(
 }
 
 
-/*
- * ============================================================
- * LOADER NAME
- * ============================================================
- */
+
 
 function formatLoaderName(
     loader
@@ -2484,11 +2271,7 @@ function formatLoaderName(
 }
 
 
-/*
- * ============================================================
- * MAIN INSTALLER
- * ============================================================
- */
+
 
 export async function installMinecraft({
 
@@ -2515,11 +2298,7 @@ export async function installMinecraft({
     safeSegment(version, "Minecraft version");
     if (loaderVersion) safeSegment(loaderVersion, "loader version");
 
-    /*
-     * --------------------------------------------------------
-     * Validate arguments.
-     * --------------------------------------------------------
-     */
+
 
     if (!version) {
 
@@ -2567,14 +2346,7 @@ export async function installMinecraft({
     }
 
 
-    /*
-     * --------------------------------------------------------
-     * Prepare directories.
-     *
-     * IMPORTANT:
-     * Nothing is deleted here.
-     * --------------------------------------------------------
-     */
+
 
     await fs.mkdir(
         instanceDirectory,
@@ -2603,13 +2375,7 @@ export async function installMinecraft({
     });
 
 
-    /*
-     * --------------------------------------------------------
-     * VANILLA BASE
-     * --------------------------------------------------------
-     *
-     * Every loader needs the correct Minecraft base files.
-     */
+
 
     const vanilla =
         await installVanilla({
@@ -2639,21 +2405,13 @@ export async function installMinecraft({
         version;
 
 
-    /*
-     * --------------------------------------------------------
-     * LOADER
-     * --------------------------------------------------------
-     */
+
 
     switch (
         loader
     ) {
 
-        /*
-         * ----------------------------------------------------
-         * VANILLA
-         * ----------------------------------------------------
-         */
+
 
         case "vanilla": {
 
@@ -2665,11 +2423,7 @@ export async function installMinecraft({
         }
 
 
-        /*
-         * ----------------------------------------------------
-         * FABRIC
-         * ----------------------------------------------------
-         */
+
 
         case "fabric": {
 
@@ -2705,11 +2459,7 @@ export async function installMinecraft({
         }
 
 
-        /*
-         * ----------------------------------------------------
-         * QUILT
-         * ----------------------------------------------------
-         */
+
 
         case "quilt": {
 
@@ -2745,11 +2495,7 @@ export async function installMinecraft({
         }
 
 
-        /*
-         * ----------------------------------------------------
-         * FORGE
-         * ----------------------------------------------------
-         */
+
 
         case "forge": {
 
@@ -2785,11 +2531,7 @@ export async function installMinecraft({
         }
 
 
-        /*
-         * ----------------------------------------------------
-         * NEOFORGE
-         * ----------------------------------------------------
-         */
+
 
         case "neoforge": {
 
@@ -2827,13 +2569,7 @@ export async function installMinecraft({
     }
 
 
-    /*
-     * --------------------------------------------------------
-     * SAVE INSTALLATION STATE
-     * --------------------------------------------------------
-     *
-     * This file tells Novex exactly what is installed.
-     */
+
 
     const installationInfo = {
 
@@ -2854,36 +2590,10 @@ export async function installMinecraft({
     };
 
 
-    await fs.writeFile(
-
-        path.join(
-
-            instanceDirectory,
-
-            "installation.json"
-
-        ),
-
-        JSON.stringify(
-
-            installationInfo,
-
-            null,
-
-            2
-
-        ),
-
-        "utf8"
-
-    );
+    await atomicWriteFile(path.join(instanceDirectory,"installation.json"),JSON.stringify(installationInfo,null,2));
 
 
-    /*
-     * --------------------------------------------------------
-     * COMPLETE
-     * --------------------------------------------------------
-     */
+
 
     onProgress?.({
 
@@ -2933,11 +2643,11 @@ export function cancelMinecraftInstall() {
     }
     return false;
 }
-// Repair only libraries for this OS, using the stored official/inherited profile.
+
 export async function repairMinecraftLibraries(profile, instanceDirectory, onLog) {
     const repaired = await ensureLibraryArtifacts(profile, instanceDirectory, downloadFile);
     for (const library of applicableLibraries(profile.libraries || [])) {
-        // Loader-generated libraries may not have download metadata. Preserve existing outputs.
+
         if (library.downloads?.artifact || library.downloads?.classifiers) continue;
         const relativePath = getMavenLibraryPath(library.name);
         if (!relativePath) continue;

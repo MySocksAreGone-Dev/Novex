@@ -6,7 +6,7 @@ import {resolveInside} from './pathSafety.js';
 import {validFile,parallelFiles} from './transfer.js';
 export async function checkMinecraftFiles(directory,version) {
     const entries=[];
-    let installation={};try{installation=JSON.parse(await fs.readFile(resolveInside(directory,'installation.json'),'utf8'));}catch{/* Report missing profile below. */}
+    let installation={};try{installation=JSON.parse(await fs.readFile(resolveInside(directory,'installation.json'),'utf8'));}catch{}
     let profile;
     try {profile=(await readVersionProfile(directory,installation.launchVersion||version)).data;if(!profile.mainClass)throw new Error('Missing main class.');entries.push({name:'Launch profile / loader',detail:'Found'});}
     catch(error){return [{name:'Launch profile / loader',detail:error.message,failed:true}];}

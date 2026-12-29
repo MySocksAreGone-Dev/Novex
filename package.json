@@ -1,7 +1,7 @@
 {
   "name": "Novex-client",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.3.2",
   "description": "Novex Client, a Minecraft launcher for managing and launching Minecraft instances.",
   "author": "Wild",
   "homepage": "https://github.com/MineBukserErBorte/Novex-Client",
@@ -19,11 +19,13 @@
     "licenses": "node scripts/generate-notices.mjs",
     "predev": "npm run licenses",
     "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
-    "dist:linux": "npm run build && electron-builder --linux AppImage rpm deb --x64 --publish never"
+    "dist:linux": "npm run build && electron-builder --linux AppImage rpm deb --x64 --publish never",
+    "dist:linux:appimage": "npm run build && electron-builder --linux AppImage --x64 --publish never",
+    "dist:linux:rpm": "npm run build && electron-builder --linux rpm --x64 --publish never",
+    "dist:linux:deb": "npm run build && electron-builder --linux deb --x64 --publish never"
   },
   "dependencies": {
     "@azure/msal-node": "6.0.1",
-    "@supabase/supabase-js": "^2.112.4",
     "adm-zip": "^0.6.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -34,7 +36,6 @@
     "tar": "7.5.22"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.8",
     "@eslint/js": "^9.30.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
@@ -62,6 +63,7 @@
       "electron/**/*",
       "package.json",
       "public/novex.*",
+      "build/icons/**/*",
       "LICENSE"
     ],
     "win": {
@@ -112,7 +114,7 @@
           ]
         }
       ],
-      "icon": "public/novex.png",
+      "icon": "build/icons",
       "category": "Game",
       "maintainer": "Wild",
       "synopsis": "Independent Minecraft Java launcher",

@@ -75,9 +75,7 @@ export type ModrinthVersion = {
 };
 
 
-/*
- * SEARCH MODRINTH
- */
+
 
 export async function searchProjects(
 
@@ -110,13 +108,7 @@ export async function searchProjects(
     ];
 
 
-    /*
-     * Only mods use the loader/category
-     * filter here.
-     *
-     * Resource packs and modpacks do not
-     * need a Fabric/Forge loader filter.
-     */
+
 
     if (
         projectType === "mod" &&
@@ -181,9 +173,7 @@ export async function searchProjects(
 }
 
 
-/*
- * BROWSE MODRINTH
- */
+
 
 export async function browseProjects(
 
@@ -217,9 +207,7 @@ export async function browseProjects(
 }
 
 
-/*
- * GET PROJECT VERSIONS
- */
+
 
 export async function getProjectVersions(
 
@@ -245,9 +233,7 @@ export async function getProjectVersions(
         );
 
 
-    /*
-     * Filter by Minecraft version.
-     */
+
 
     if (gameVersion) {
 
@@ -261,13 +247,7 @@ export async function getProjectVersions(
     }
 
 
-    /*
-     * ONLY apply loader filtering
-     * to mods.
-     *
-     * Resource packs don't have
-     * Fabric/Forge loaders.
-     */
+
 
     if (
         projectType === "mod" &&
@@ -303,9 +283,7 @@ export async function getProjectVersions(
 }
 
 
-/*
- * GET PROJECT
- */
+
 
 export async function getProject(
 

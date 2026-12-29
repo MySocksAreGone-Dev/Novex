@@ -24,6 +24,35 @@ export async function checkSpace(directory, bytes) {
     const available = stat.bavail * stat.bsize;
     if (available < bytes) throw new Error(`Not enough storage. Required: ${Math.ceil(bytes/1048576)} MB; available: ${Math.floor(available/1048576)} MB.`);
 }
+export async function atomicWriteFile(destination, data, {signal, mode, exclusive=false} = {}) {
+    signal ||= transferContext.getStore()?.signal;
+    signal?.throwIfAborted();
+    await fs.mkdir(path.dirname(destination), {recursive:true});
+    const temporary=destination+'.'+crypto.randomUUID()+'.part';
+    let file;
+    try {
+        file=await fs.open(temporary,'wx',mode);
+        await file.writeFile(data);
+        await file.close();file=null;
+        signal?.throwIfAborted();
+        if(exclusive)await fs.link(temporary,destination);
+        else await fs.rename(temporary,destination);
+    } finally {
+        await file?.close().catch(()=>{});
+        await fs.rm(temporary,{force:true}).catch(()=>{});
+    }
+}
+export async function atomicCopyFile(source, destination, {signal} = {}) {
+    signal ||= transferContext.getStore()?.signal;
+    signal?.throwIfAborted();
+    await fs.mkdir(path.dirname(destination), {recursive:true});
+    const temporary=destination+'.'+crypto.randomUUID()+'.part';
+    try {
+        await fs.copyFile(source,temporary,fs.constants.COPYFILE_EXCL);
+        signal?.throwIfAborted();
+        await fs.rename(temporary,destination);
+    } finally { await fs.rm(temporary,{force:true}).catch(()=>{}); }
+}
 export async function downloadToFile(url, destination, { hashes, size, signal, onProgress, cache = true, allowedHosts, maxBytes = Infinity } = {}) {
     const context = transferContext.getStore();
     signal ||= context?.signal;
@@ -91,8 +120,8 @@ export async function parallelFiles(items, action, limit=6) {
     }));
     if (failure) throw failure;
 }
-// Existing modpack/dependency code can retain its in-memory ZIP API while sharing
-// verified transfer, retry and cache behavior with Minecraft and Java.
+
+
 export async function downloadBytes(url, hashes, options = {}) {
     const os=await import('node:os');
     const directory=await fs.mkdtemp(path.join(os.tmpdir(),'novex-transfer-'));

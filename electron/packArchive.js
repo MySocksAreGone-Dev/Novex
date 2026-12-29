@@ -3,9 +3,9 @@ import AdmZip from 'adm-zip';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { resolveInside } from './pathSafety.js';
-import { downloadToFile, parallelFiles, transferContext } from './transfer.js';
+import { downloadToFile, parallelFiles, transferContext, atomicWriteFile } from './transfer.js';
 
-// Only game content crosses the import boundary, never launcher configuration.
+
 export const packDownloadHosts=['cdn.modrinth.com','github.com','raw.githubusercontent.com','gitlab.com','release-assets.githubusercontent.com','objects.githubusercontent.com'];
 export const gameFolders = new Set(['mods','config','saves','resourcepacks','shaderpacks','screenshots','defaultconfigs','kubejs','scripts','datapacks']);
 export function gameContentPath(relative,pack=false) {
@@ -67,11 +67,11 @@ export async function installPackContent(pack,directory) {
         }
         throw failure;
     });
-    // Explicit precedence: client-overrides always win over common overrides.
+
     for(const prefix of ['overrides/','client-overrides/']) for(const entry of pack.archive.getEntries()) {
         if(entry.isDirectory||!entry.entryName.startsWith(prefix))continue;
         context?.signal?.throwIfAborted();
         const target=resolveInside(directory,gameContentPath(entry.entryName.slice(prefix.length),true));
-        await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,entry.getData());
+        await atomicWriteFile(target,entry.getData());
     }
 }

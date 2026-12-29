@@ -46,7 +46,6 @@ instance-paths.json
 user-data/
 *.tmp
 public/third-party-notices.json
-supabase/.temp/
 
 # Local caches and build tooling
 .cache/
@@ -76,7 +75,6 @@ backups/
 auth.json
 accounts.json
 personal-servers.json
-supabase-session*
 
 # Accidental local command-output files
 /udo dnf install nodejs npm
@@ -89,3 +87,8 @@ import-sources.json
 .novex-import-pending.json
 .novex-performance.json
 .novex-memory.json
+
+# Private instance sharing drafts and local installation recovery records
+/instance-shares/
+# Local playtime session records
+/playtime/

@@ -8,9 +8,8 @@ contextBridge.exposeInMainWorld(
         content: { list:(instance,kind)=>ipcRenderer.invoke('content:list',instance,kind), check:(instance,kind)=>ipcRenderer.invoke('content:check',instance,kind), change:(instance,kind,names,enabled)=>ipcRenderer.invoke('content:change',instance,kind,names,enabled), delete:(instance,kind,names)=>ipcRenderer.invoke('content:delete',instance,kind,names), open:(instance,kind,name)=>ipcRenderer.invoke('content:open',instance,kind,name), update:(instance,kind,ids)=>ipcRenderer.invoke('content:update',instance,kind,ids) },
         contentInstalled:instance=>ipcRenderer.invoke('content:installed',instance),
         imports: { choose:kind=>ipcRenderer.invoke('imports:choose',kind), detect:()=>ipcRenderer.invoke('imports:detect'), drop:file=>ipcRenderer.invoke('imports:drop',webUtils.getPathForFile(file)), start:(id,override,duplicate=false)=>ipcRenderer.invoke('imports:start',id,override,duplicate), project:(id,version)=>ipcRenderer.invoke('imports:project',id,version) },
-        activity: { list:()=>ipcRenderer.invoke('activity:list'), install:(instance,companion=false)=>ipcRenderer.invoke('activity:install',instance,companion), cancel:id=>ipcRenderer.invoke('activity:cancel',id), retry:id=>ipcRenderer.invoke('activity:retry',id), onChanged:callback=>{const listener=(_event,jobs)=>callback(jobs);ipcRenderer.on('activity:changed',listener);return()=>ipcRenderer.removeListener('activity:changed',listener);} },
+        activity: { list:()=>ipcRenderer.invoke('activity:list'), install:instance=>ipcRenderer.invoke('activity:install',instance), cancel:id=>ipcRenderer.invoke('activity:cancel',id), retry:id=>ipcRenderer.invoke('activity:retry',id), dismiss:id=>ipcRenderer.invoke('activity:dismiss',id), clearHistory:()=>ipcRenderer.invoke('activity:clear-history'), onChanged:callback=>{const listener=(_event,jobs)=>callback(jobs);ipcRenderer.on('activity:changed',listener);return()=>ipcRenderer.removeListener('activity:changed',listener);} },
         java: { use:(instance,selected)=>ipcRenderer.invoke('java:use',instance,selected), list:()=>ipcRenderer.invoke('java:list'), required:version=>ipcRenderer.invoke('java:requirement',version), install:major=>ipcRenderer.invoke('java:install',major), choose:(instance,automatic)=>ipcRenderer.invoke('java:choose',instance,automatic) },
-        companion: { status:(instance,force=false)=>ipcRenderer.invoke('companion:status',instance,force), install:(instance,dependencies)=>ipcRenderer.invoke('companion:install',instance,dependencies), remove:instance=>ipcRenderer.invoke('companion:remove',instance) },
         instanceStates:instances=>ipcRenderer.invoke('instances:states',instances),
         overview:instance=>ipcRenderer.invoke('instances:overview',instance),
         openLogs:()=>ipcRenderer.invoke('logs:open'),
@@ -19,16 +18,13 @@ contextBridge.exposeInMainWorld(
         openExternal: url => ipcRenderer.invoke('external:open', url),
         updates: { status:()=>ipcRenderer.invoke('updates:status'), later:()=>ipcRenderer.invoke('updates:later'), preferences:input=>ipcRenderer.invoke('updates:preferences',input), install:()=>ipcRenderer.invoke('updates:install'), onChanged:callback=>{const listener=(_e,value)=>callback(value);ipcRenderer.on('updates:changed',listener);return()=>ipcRenderer.removeListener('updates:changed',listener);}, download:format=>ipcRenderer.invoke('updates:download',format), openFolder:()=>ipcRenderer.invoke('updates:folder'), check: () => ipcRenderer.invoke('updates:check'), open: () => ipcRenderer.invoke('updates:open') },
         settings: {
+            setPrivacy:input=>ipcRenderer.invoke('settings:privacy',input),
             get: () => ipcRenderer.invoke('settings:get'),
             setLaunch:input=>ipcRenderer.invoke('settings:launch',input),
             chooseJava: () => ipcRenderer.invoke('settings:java'),
             resetJava: () => ipcRenderer.invoke('settings:java-reset'),
             chooseStorage: () => ipcRenderer.invoke('settings:storage'),
             setBackground: value => ipcRenderer.invoke('settings:background', value)
-        },
-        socialSession: {
-            read: () => ipcRenderer.invoke('social-session:read'),
-            write: value => ipcRenderer.invoke('social-session:write', value)
         },
         appearance: {
             get:(id,force=false)=>ipcRenderer.invoke('minecraft-appearance:get',id,force),
@@ -56,9 +52,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * INSTANCES
-         */
+
 
         instances: {
 
@@ -89,9 +83,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * FILE MANAGER
-         */
+
 
         files: {
 
@@ -162,9 +154,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * MODS
-         */
+
 
         mods: {
             installedProjects: instance => ipcRenderer.invoke("mods:installedProjects", instance),
@@ -196,9 +186,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * MODPACKS
-         */
+
 
         modpacks: {
 
@@ -217,9 +205,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * RESOURCE PACKS
-         */
+
 
         resourcepacks: {
 
@@ -238,9 +224,7 @@ contextBridge.exposeInMainWorld(
         },
 
 
-        /*
-         * MINECRAFT
-         */
+
 
         minecraft: {
             status: () => ipcRenderer.invoke("minecraft:status"),
@@ -273,9 +257,7 @@ contextBridge.exposeInMainWorld(
                 ),
 
 
-            /*
-             * MINECRAFT CONSOLE
-             */
+
 
             openConsole: instanceName =>
                 ipcRenderer.invoke(
@@ -313,9 +295,7 @@ contextBridge.exposeInMainWorld(
             },
 
 
-            /*
-             * INSTALL PROGRESS
-             */
+
 
             onInstallProgress: callback => {
 
@@ -345,9 +325,7 @@ contextBridge.exposeInMainWorld(
             },
 
 
-            /*
-             * MINECRAFT LOGS
-             */
+
 
             onLog: callback => {
 
@@ -377,9 +355,7 @@ contextBridge.exposeInMainWorld(
             },
 
 
-            /*
-             * MINECRAFT STATE
-             */
+
 
             onState: callback => {
 

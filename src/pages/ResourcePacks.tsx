@@ -27,10 +27,7 @@ function ModrinthResourcePacks({
     instance, kind="resourcepack"
 }: Props) {
 
-    /*
-     * InstanceEditor passes [instance], while this page
-     * can also be used with a single instance.
-     */
+
     const selectedInstance =
         Array.isArray(instance)
             ? instance[0]
@@ -59,9 +56,7 @@ function ModrinthResourcePacks({
         "1.21.11";
 
 
-    /*
-     * LOAD RESOURCE PACKS
-     */
+
 
     async function loadPacks() {
 
@@ -108,9 +103,7 @@ function ModrinthResourcePacks({
     }
 
 
-    /*
-     * RELOAD WHEN MINECRAFT VERSION CHANGES
-     */
+
 
     useEffect(() => {
 
@@ -119,9 +112,7 @@ function ModrinthResourcePacks({
     }, [gameVersion]);
 
 
-    /*
-     * INSTALL RESOURCE PACK
-     */
+
 
     async function installPack(
         pack: ModrinthProject
@@ -199,9 +190,7 @@ function ModrinthResourcePacks({
     }
 
 
-    /*
-     * NO INSTANCE
-     */
+
 
     if(projectId)return <ProjectPage id={projectId} instance={selectedInstance} onBack={()=>setProjectId(null)}/>;
 
@@ -301,7 +290,7 @@ function ModrinthResourcePacks({
                                 "rgba(124, 58, 237, 0.10)",
                             border:
                                 "1px solid rgba(124, 58, 237, 0.20)",
-                            color: "#a78bfa"
+                            color: "rgb(167, 139, 250)"
                         }}
                     >
 
@@ -329,7 +318,7 @@ function ModrinthResourcePacks({
                             style={{
                                 marginTop: 4,
                                 fontSize: 12,
-                                color: "#85858f"
+                                color: "rgb(133, 133, 143)"
                             }}
                         >
 
@@ -520,7 +509,7 @@ function ModrinthResourcePacks({
                                                     "rgba(124,58,237,.10)",
                                                 border:
                                                     "1px solid rgba(124,58,237,.18)",
-                                                color: "#a78bfa"
+                                                color: "rgb(167, 139, 250)"
                                             }}
                                         >
 
@@ -560,7 +549,7 @@ function ModrinthResourcePacks({
                                             style={{
                                                 marginTop: 6,
                                                 fontSize: 11,
-                                                color: "#777780"
+                                                color: "rgb(119, 119, 128)"
                                             }}
                                         >
 
@@ -583,7 +572,7 @@ function ModrinthResourcePacks({
                                         margin: 0,
                                         fontSize: 12,
                                         lineHeight: 1.55,
-                                        color: "#92929b",
+                                        color: "rgb(146, 146, 155)",
                                         display:
                                             "-webkit-box",
                                         WebkitLineClamp: 3,
@@ -625,8 +614,8 @@ function ModrinthResourcePacks({
                                                 : "rgba(124,58,237,.16)",
                                         color:
                                             isInstalling
-                                                ? "#777780"
-                                                : "#c4b5fd",
+                                                ? "rgb(119, 119, 128)"
+                                                : "rgb(196, 181, 253)",
                                         cursor:
                                             isInstalling
                                                 ? "default"
@@ -659,9 +648,7 @@ function ModrinthResourcePacks({
 }
 
 
-/* =========================================================
-   ICON
-   ========================================================= */
+
 
 function PackageIcon() {
 

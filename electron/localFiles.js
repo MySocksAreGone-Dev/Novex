@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { resolveInside, assertNoSymlinks } from './pathSafety.js';
 
-// Sequential asynchronous walking bounds memory and never follows symlinks.
+
 export async function walkFiles(root, visit, relative = '', budget = { count: 0 }, visitDirectory = async () => {}, skipLinks = false) {
     const directory = resolveInside(root, relative);
     for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -19,16 +19,18 @@ export async function directorySize(root) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     return size;
 }
-export async function copyNewDirectory(source, destination, progress = () => {}) {
+export async function copyNewDirectory(source, destination, progress = () => {}, signal) {
     source = assertNoSymlinks(source); destination = assertNoSymlinks(destination);
     if(destination === source || destination.startsWith(source + path.sep)) throw new Error('Choose a destination outside the original instance.');
-    await fs.mkdir(destination, { recursive: false }); // Fail if it already exists.
+    await fs.mkdir(destination, { recursive: false });
     try {
         let count = 0;
         await walkFiles(source, async (file, relative) => {
+            signal?.throwIfAborted();
             const target = resolveInside(destination, relative);
             await fs.mkdir(path.dirname(target), { recursive: true });
             await fs.copyFile(file, target, fs.constants.COPYFILE_EXCL);
+            signal?.throwIfAborted();
             if (++count % 50 === 0) progress(`Copied ${count} files…`);
         }, '', {count:0}, relative => fs.mkdir(resolveInside(destination,relative), {recursive:true}));
 

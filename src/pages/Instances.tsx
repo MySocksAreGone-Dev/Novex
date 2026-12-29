@@ -1,5 +1,4 @@
 import { startInstallation as queueInstallation, useActivity } from "../services/activity";
-import type { CompanionStatus } from "../components/CompanionCard";
 import {getInstances, saveInstances} from "../services/instances";
 import NovexSelect from "../components/NovexSelect";
 import { useDialogs } from "../components/Dialogs";
@@ -92,8 +91,6 @@ function Instances({
     const installing=jobs.some(job=>['queued','running'].includes(job.status));
     const [search,setSearch]=useState('');
     const sortedInstances = instances.filter(i=>i.name.toLowerCase().includes(search.toLowerCase())).sort((a,b) => sort === 'recent' ? (b.lastPlayedAt || 0)-(a.lastPlayedAt || 0) : sort === 'created' ? b.createdAt-a.createdAt : sort === 'favorites' ? Number(!!b.favorite)-Number(!!a.favorite) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
-    const [companion,setCompanion]=useState<CompanionStatus|null>(null);
-    const [addCompanion,setAddCompanion]=useState(false);
     const [loaderVersion,setLoaderVersion]=useState('');
     const [javaPath,setJavaPath]=useState('');
     const [javaOptions,setJavaOptions]=useState<{path:string;major:number;source:string}[]>([]);
@@ -112,15 +109,11 @@ function Instances({
         useState<string | undefined>();
 
 
-    useEffect(()=>{let alive=true;setAddCompanion(false);setCompanion(null);setRequired(null);
-        if(minecraftVersion){void window.novex.companion.status({minecraftVersion,loader}).then(value=>{if(alive)setCompanion(value);}).catch(()=>{});void window.novex.java.required(minecraftVersion).then(value=>{if(alive)setRequired(value);}).catch(()=>{});}
+    useEffect(()=>{let alive=true;setRequired(null);
+        if(minecraftVersion){void window.novex.java.required(minecraftVersion).then(value=>{if(alive)setRequired(value);}).catch(()=>{});}
         return()=>{alive=false;};
     },[minecraftVersion,loader]);
-    /*
-     * ============================================================
-     * LOAD MINECRAFT VERSIONS
-     * ============================================================
-     */
+
 
     useEffect(() => {
 
@@ -176,17 +169,9 @@ function Instances({
     }, []);
 
 
-    /*
-     * ============================================================
-     * INSTALLATION PROGRESS
-     * ============================================================
-     */
 
-    /*
-     * ============================================================
-     * MINECRAFT STATE
-     * ============================================================
-     */
+
+
 
     useEffect(() => {
 
@@ -242,11 +227,7 @@ function Instances({
     }, [runningInstanceId]);
 
 
-    /*
-     * ============================================================
-     * OPEN CREATE
-     * ============================================================
-     */
+
 
     function openCreate() {
 
@@ -270,18 +251,12 @@ function Instances({
 
         }
 
-        setAddCompanion(false);
-
         setShowCreate(true);
 
     }
 
 
-    /*
-     * ============================================================
-     * OPEN EDIT
-     * ============================================================
-     */
+
 
     function openEdit(
         instance: MinecraftInstance
@@ -307,18 +282,12 @@ function Instances({
             instance.icon
         );
 
-        setAddCompanion(false);
-
         setShowCreate(true);
 
     }
 
 
-    /*
-     * ============================================================
-     * ICON UPLOAD
-     * ============================================================
-     */
+
 
     function handleIconUpload(
         event: ChangeEvent<HTMLInputElement>
@@ -360,11 +329,7 @@ function Instances({
     }
 
 
-    /*
-     * ============================================================
-     * SAVE INSTANCE
-     * ============================================================
-     */
+
 
     async function handleSave() {
 
@@ -393,11 +358,7 @@ function Instances({
         }
 
 
-        /*
-         * ========================================================
-         * EDIT EXISTING INSTANCE
-         * ========================================================
-         */
+
 
         if (
             editing
@@ -446,10 +407,7 @@ function Instances({
             setShowCreate(false);
 
 
-            /*
-             * Only the name/icon changed.
-             * No reinstall is required.
-             */
+
 
             if (
                 !versionChanged &&
@@ -461,10 +419,7 @@ function Instances({
             }
 
 
-            /*
-             * Minecraft version or loader changed.
-             * Reinstall into the same instance folder.
-             */
+
 
             await startInstallation(
                 updated
@@ -475,11 +430,7 @@ function Instances({
         }
 
 
-        /*
-         * ========================================================
-         * CREATE NEW INSTANCE
-         * ========================================================
-         */
+
 
         const instance =
             createInstance(
@@ -536,21 +487,13 @@ function Instances({
     }
 
 
-    /*
-     * ============================================================
-     * INSTALL MINECRAFT
-     * ============================================================
-     */
+
 
     async function startInstallation(instance:MinecraftInstance) {
-        try {if(javaPath)await window.novex.java.use(instance,javaPath);await queueInstallation({...instance,loaderVersion:loaderVersion.trim()||instance.loaderVersion},addCompanion);onInstancesChanged();}
+        try {if(javaPath)await window.novex.java.use(instance,javaPath);await queueInstallation({...instance,loaderVersion:loaderVersion.trim()||instance.loaderVersion});onInstancesChanged();}
         catch(error){void notice(error instanceof Error?error.message:'Unable to start installation.');}
     }
-    /*
-     * ============================================================
-     * PLAY MINECRAFT
-     * ============================================================
-     */
+
 
     async function handlePlay(
         instance: MinecraftInstance
@@ -603,7 +546,8 @@ function Instances({
                     loader:
                         instance.loader,
 
-                    instanceId: instance.id
+                    instanceId: instance.id,
+                    name: instance.name
 
                 });
             updateInstance(instance.id,{lastPlayedAt:Date.now()});
@@ -637,11 +581,7 @@ function Instances({
     }
 
 
-    /*
-     * ============================================================
-     * STOP MINECRAFT
-     * ============================================================
-     */
+
 
     async function handleStop(
         instance: MinecraftInstance
@@ -685,11 +625,7 @@ function Instances({
     }
 
 
-    /*
-     * ============================================================
-     * DELETE INSTANCE
-     * ============================================================
-     */
+
 
     async function confirmDelete() {
 
@@ -753,17 +689,13 @@ function Instances({
     }
 
 
-    /*
-     * ============================================================
-     * RENDER
-     * ============================================================
-     */
+
 
     return (
 
         <div className="page">
 
-            {/* HEADER */}
+
 
             <div className="page-header">
 
@@ -799,7 +731,7 @@ function Instances({
             <input className="instance-search" aria-label="Search instances" placeholder="Search your instances…" value={search} onChange={e=>setSearch(e.target.value)} />
             <div className="utility-actions" style={{marginBlock:16}}><NovexSelect label="Sort instances" value={sort} options={[{value:'favorites',label:'Favorites first'},{value:'name',label:'Name'},{value:'recent',label:'Recently played'},{value:'created',label:'Recently created'}]} onChange={value=>{setSort(value);localStorage.setItem('novex-instance-sort',value);}} />{cloning && <span role="status">{cloneProgress}</span>}</div>
 
-            {/* VERSION ERROR */}
+
 
             {versionError && (
 
@@ -810,7 +742,7 @@ function Instances({
             )}
 
 
-            {/* INSTANCES */}
+
 
             {instances.length === 0 ? (
 
@@ -872,7 +804,7 @@ function Instances({
                                     }
                                 >
 
-                                    {/* ICON */}
+
 
                                     {instance.icon ? (
 
@@ -891,7 +823,7 @@ function Instances({
                                     )}
 
 
-                                    {/* INFO */}
+
 
                                     <div className="instance-info">
 
@@ -1156,7 +1088,6 @@ function Instances({
 
                         {loader !== 'vanilla' && <div className="form-group"><label>Loader version (optional)</label><input value={loaderVersion} onChange={e=>setLoaderVersion(e.target.value)} placeholder="Latest compatible version" /></div>}
                         <section className="creation-option"><h3>Java</h3><NovexSelect label="Instance Java" value={javaPath} onChange={setJavaPath} options={[{value:"",label:"Automatic (Recommended)"},...javaOptions.map(j=>({value:j.path,label:`Java ${j.major} · ${j.source} · ${j.path}`}))]} /><p>{required?`Java ${required} will be detected or downloaded securely if needed.`:'Java requirements come from Minecraft metadata.'}</p></section>
-                        {companion?.available && <section className="creation-option"><h3>Novex Companion</h3><p>Friends, messages and badges inside Minecraft. Requires Fabric API.</p><label><input type="checkbox" checked={addCompanion} onChange={e=>setAddCompanion(e.target.checked)} /> Add Fabric API + Novex Companion</label><button type="button" onClick={()=>setAddCompanion(false)}>Later</button></section>}
                         <div className="modal-actions">
 
                             <button
@@ -1277,11 +1208,7 @@ function Instances({
 }
 
 
-/*
- * ============================================================
- * FORMAT STATE
- * ============================================================
- */
+
 
 function formatState(
     state: string
@@ -1312,11 +1239,7 @@ function formatState(
 }
 
 
-/*
- * ============================================================
- * FORMAT LOADER
- * ============================================================
- */
+
 
 function formatLoader(
     loader: ModLoader

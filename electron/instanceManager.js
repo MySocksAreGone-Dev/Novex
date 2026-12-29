@@ -60,14 +60,27 @@ async function getInstancePath(instance) {
         issuedDirectories.add(directory);
         return directory;
     }
-    // Retain legacy data even when the user changes the default storage location.
+
     const roots = [...new Set([path.join(app.getPath('userData'), 'instances'), await getInstancesDirectory()])];
     for (const root of roots) {
         for (const name of await fs.readdir(root).catch(() => [])) {
             if (name.endsWith('-' + instance.id)) return remember(instance.id, assertNoSymlinks(path.join(root, name)));
         }
     }
-    return remember(instance.id, assertNoSymlinks(path.join(await getInstancesDirectory(), `${safeName}-${instance.id}`)));
+    const root = await getInstancesDirectory();
+    let directory = assertNoSymlinks(path.join(root, safeName));
+    let suffix = 2;
+    while (true) {
+        try {
+            const metadata = JSON.parse(await fs.readFile(path.join(directory, 'instance.json'), 'utf8'));
+            if (metadata.id === instance.id) return remember(instance.id, directory);
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error;
+            try { await fs.access(directory); }
+            catch (directoryError) { if (directoryError.code === 'ENOENT') return remember(instance.id, directory); throw directoryError; }
+        }
+        directory = assertNoSymlinks(path.join(root, `${safeName} (${suffix++})`));
+    }
 }
 
 export async function createInstanceDirectory(instance) {
@@ -145,3 +158,20 @@ export async function getInstanceDirectory(instance) {
     return await getInstancePath(instance);
 }
 export async function registeredDirectories() { await loadRegistry(); return [...new Set(Object.values(registry))].map(assertNoSymlinks); }
+
+
+export async function createSharedInstanceDirectory(instance, selectedRoot) {
+    await loadRegistry();
+    if(Object.hasOwn(registry,instance.id))throw new Error('Instance identity already exists.');
+    const root=assertNoSymlinks(selectedRoot||await getInstancesDirectory());
+    await fs.mkdir(root,{recursive:true});
+    const name=safeSegment(instance.name,'instance name');
+    let directory=assertNoSymlinks(path.join(root,name));
+    let suffix=2;
+    while(true){
+        try{await fs.mkdir(directory);break;}
+        catch(error){if(error.code!=='EEXIST')throw error;directory=assertNoSymlinks(path.join(root,`${name} (${suffix++})`));}
+    }
+    await remember(instance.id,directory);
+    return createInstanceDirectory(instance);
+}

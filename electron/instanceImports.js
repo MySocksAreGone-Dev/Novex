@@ -10,7 +10,7 @@ import { createInstanceDirectory } from './instanceManager.js';
 import { installMinecraft } from './minecraftInstaller.js';
 import { writeInstallState } from './installationState.js';
 import { startActivity, trackedActivity } from './activity.js';
-import { transferContext, downloadBytes } from './transfer.js';
+import { transferContext, downloadBytes, atomicWriteFile } from './transfer.js';
 import { secureFetch } from './downloads.js';
 import { assertNoSymlinks, resolveInside } from './pathSafety.js';
 const sources=new Map();
@@ -38,7 +38,7 @@ export function registerImports(handle,running) {
         const result=[],seen=new Set();
         for(const [kind,root] of detectionRoots(os.homedir(),app.getPath('appData'),process.platform)) {
             const folders=kind==='Minecraft folder'?[root]:(await fs.readdir(root).catch(()=>[])).slice(0,500).map(name=>path.join(root,name));
-            for(const folder of folders) {if(seen.has(folder))continue;seen.add(folder);try {if((await fs.stat(folder)).isDirectory())result.push(await issue(folder));}catch{/* Unavailable or unsupported source; manual selection remains available. */}}
+            for(const folder of folders) {if(seen.has(folder))continue;seen.add(folder);try {if((await fs.stat(folder)).isDirectory())result.push(await issue(folder));}catch{}}
         }
         return result;
     });
@@ -60,29 +60,31 @@ export function registerImports(handle,running) {
         const directory=await createInstanceDirectory(instance);
         await writeInstallState(directory,{status:'installing'});
         await fs.writeFile(resolveInside(directory,'.novex-import-pending.json'),JSON.stringify({sourceId:source.fingerprint}));
-        const records=await history();records[source.fingerprint]=instance.id;await fs.writeFile(ledger,JSON.stringify(records));
-        startActivity({label:`Import ${instance.name}`,directory,instanceId:instance.id,cancellable:true},async(progress,signal)=>{
+        const records=await history();records[source.fingerprint]=instance.id;await atomicWriteFile(ledger,JSON.stringify(records));
+        startActivity({label:`Import ${instance.name}`,directory,instanceId:instance.id,cancellable:true,cleanup:()=>fs.rm(directory,{recursive:true,force:true})},async(progress,signal)=>{
             try {
+                await createInstanceDirectory(instance);
+                await fs.writeFile(resolveInside(directory,'.novex-import-pending.json'),JSON.stringify({sourceId:source.fingerprint}));
                 const result=source.pack?await transferContext.run({...transferContext.getStore(),includeOptional:override.includeOptional!==false},async()=>installInspectedPack(await readPack(source.file),directory)):await transferContext.run({...transferContext.getStore(),deferReady:true},async()=>{
                     await copyGameContent(info.root,directory,progress,signal);
                     return installMinecraft({version:minecraftVersion,loader:instance.loader,loaderVersion:instance.loaderVersion,instanceDirectory:directory,onProgress:progress});
                 });
                 signal.throwIfAborted();await fs.rm(resolveInside(directory,'.novex-import-pending.json'),{force:true});await writeInstallState(directory,{status:'ready'});return result;
-            } catch(error){await writeInstallState(directory,{status:signal.aborted?'cancelled':'failed',error:String(error.message).slice(0,500)});throw error;}
+            } catch(error){if(signal.aborted)await fs.rm(directory,{recursive:true,force:true});else await writeInstallState(directory,{status:'failed',error:String(error.message).slice(0,500)});throw error;}
         });
         return instance;
     }
-    // Sequentialize creation/history updates; actual installs use the existing queue.
+
     let tail=Promise.resolve();
     handle('imports:start',(_event,id,override={},allowDuplicate=false)=>{const next=tail.catch(()=>{}).then(()=>start(sources.get(id),override,allowDuplicate));tail=next;return next;});
     handle('imports:project',(_event,projectId,versionId)=>trackedActivity({label:'Preparing Modrinth pack',kind:'download',cancellable:true},async()=>{
         if(!/^[a-zA-Z0-9]{1,80}$/.test(projectId)||!/^[a-zA-Z0-9]{1,80}$/.test(versionId))throw new Error('Invalid Modrinth identity.');
-        const response=await secureFetch(`https://api.modrinth.com/v2/version/${versionId}`);if(!response.ok)throw new Error('Unable to load pack version.');
+        const response=await secureFetch(`https://api.modrinth.com/v2/version/${versionId}`);
         const version=await response.json();if(version.project_id!==projectId)throw new Error('Pack version belongs to another project.');
         const file=version.files.find(f=>f.primary)||version.files[0];if(!file?.filename?.endsWith('.mrpack'))throw new Error('Version has no Modrinth pack.');
         const buffer=await downloadBytes(file.url,file.hashes,{maxBytes:512*1024*1024});inspectPack(buffer);
         const cache=path.join(app.getPath('userData'),'downloads','import-packs');await fs.mkdir(cache,{recursive:true});
-        const destination=path.join(cache,`${versionId}.mrpack`);await fs.writeFile(destination,buffer);
+        const destination=path.join(cache,`${versionId}.mrpack`);await atomicWriteFile(destination,buffer);
         return issue(destination,true);
     }));
 }

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { assertNoSymlinks, resolveInside } from './pathSafety.js';
 import { gameFolders, gameContentPath } from './packArchive.js';
 import { walkFiles } from './localFiles.js';
+import { atomicCopyFile } from './transfer.js';
 const readJSON=async file=>{try {if((await fs.stat(file)).size>4*1024*1024)return null;return JSON.parse(await fs.readFile(file,'utf8'));}catch{return null;}};
 export async function inspectSource(folder) {
     folder=assertNoSymlinks(path.resolve(folder));
@@ -23,7 +24,7 @@ export async function inspectSource(folder) {
         source='Modrinth App';name=profile.metadata.name||name;minecraftVersion=profile.metadata.game_version;
         loader=profile.metadata.loader||'vanilla';loaderVersion=profile.metadata.loader_version?.id||profile.metadata.loader_version;
     } else {
-        // options.txt supplies a version ID in recent vanilla clients, not an account profile.
+
         const options=await fs.readFile(resolveInside(root,'options.txt'),'utf8').catch(()=>'');
         const lastVersion=options.match(/^lastServerVersion:(.+)$/m)?.[1];
         const versionFolders=await fs.readdir(resolveInside(root,'versions')).catch(()=>[]);
@@ -49,13 +50,13 @@ export async function copyGameContent(source,destination,progress,signal) {
         const copy=async(file,relative)=>{
             signal?.throwIfAborted();
             relative=relative.split(path.sep).join('/');
-            try {gameContentPath(relative);}catch{return;} // Exclude credentials even inside config.
+            try {gameContentPath(relative);}catch{return;}
             if(/\.(?:json|toml|properties|ya?ml|cfg|conf|txt)$/i.test(relative)) {
                 const stat=await fs.stat(file);
                 if(stat.size<=2*1024*1024){const text=await fs.readFile(file,'utf8');if(/(?:["']?)(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|password|api[_-]?key|authorization|session[_-]?token)["']?\s*[:=]\s*["']?[^\s"'{}\[\],]+/i.test(text))return;}
             }
             const target=resolveInside(destination,relative);await fs.mkdir(path.dirname(target),{recursive:true});
-            await fs.copyFile(file,target);if(++count%50===0)progress?.({message:`Copied ${count} game files…`});
+            await atomicCopyFile(file,target,{signal});if(++count%50===0)progress?.({message:`Copied ${count} game files…`});
         };
         if(entry.isDirectory())await walkFiles(source,copy,entry.name,{count:0},async relative=>{await fs.mkdir(resolveInside(destination,relative),{recursive:true});},true);
         else if(entry.isFile())await copy(resolveInside(source,entry.name),entry.name);

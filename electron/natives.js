@@ -5,7 +5,7 @@ import AdmZip from 'adm-zip';
 import { resolveInside } from './pathSafety.js';
 import { rulesAllowed } from './platform.js';
 export function applicableLibraries(libraries, platform = process.platform, arch = process.arch) {
-    // Do not pass rulesAllowed directly to filter: its second argument is the OS, not the index.
+
     return libraries.filter(library => rulesAllowed(library, platform, arch));
 }
 
@@ -45,7 +45,7 @@ export async function installNatives(profile, directory, downloadFile, platform 
     await fs.mkdir(root, { recursive: true });
     for (const library of applicableLibraries(profile.libraries || [], platform, arch)) {
         const artifact = nativeArtifact(library, platform, arch);
-        if (!artifact) continue; // Modern LWJGL embeds natives in classpath jars.
+        if (!artifact) continue;
         const archivePath = resolveInside(path.join(directory, 'libraries'), artifact.path, false);
         await downloadLibraryArtifact(library, artifact, directory, downloadFile);
         const zip = new AdmZip(archivePath);

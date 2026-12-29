@@ -1,3 +1,4 @@
+import {configureDiscord,setDiscordInstance,stopDiscord} from './discordPresence.js';
 import { registerAppearance } from './appearanceIpc.js';
 import { toggleContent } from './contentConfig.js';
 import { registerContent, contentBusy } from './contentIpc.js';
@@ -11,10 +12,11 @@ import { listInstalledMods } from './fileManager.js';
 import { runUtility, utilitiesBusy } from './utilities.js';
 import { checkUpdates, openUpdate, downloadUpdate, openUpdateFolder } from './updates.js';
 import { pathToFileURL } from 'node:url';
-import { getSettings, chooseJava, resetJava, chooseInstanceStorage, setBackgroundSettings } from './settings.js';
+import { getSettings, setPrivacyPreferences, chooseJava, resetJava, chooseInstanceStorage, setBackgroundSettings } from './settings.js';
 import { safeSegment } from './pathSafety.js';
 import { diagnostic, minecraftDiagnostic } from './diagnostics.js';
-import { readSecure, writeSecure } from './secureStore.js';
+import { createPlaytimeContext } from './playtime.js';
+import { removeSecure } from './secureStore.js';
 import { AUTH_SCHEME } from './authProtocol.js';
 import { loginMicrosoft, cancelMicrosoftLogin, handleMicrosoftCallback, getMinecraftAccounts, selectMinecraftAccount, removeMinecraftAccount, refreshMinecraftAccount, addLocalAccount, getLaunchIdentity } from './minecraftAccounts.js';
 import { initializeLifecycle, attachMainWindow, updateLifecycle, openNovex } from './lifecycle.js';
@@ -71,9 +73,7 @@ const __dirname =
     path.dirname(__filename);
 
 
-/*
- * MINECRAFT CONSOLE WINDOW
- */
+
 
 let consoleWindow = null;
 let mainWindow = null;
@@ -88,7 +88,7 @@ let togglingMod = false;
 function handle(channel, listener) {
     originalHandle(channel, async (event, ...args) => {
         const expected = app.isPackaged ? pathToFileURL(path.join(__dirname, '../dist/index.html')).href : 'http://localhost:5173/';
-        if (!trustedContents.has(event.sender) || event.senderFrame !== event.sender.mainFrame || event.senderFrame.url.split('#')[0] !== expected) throw new Error('Untrusted IPC sender.');
+        if (!trustedContents.has(event.sender) || event.senderFrame !== event.sender.mainFrame || event.senderFrame.url.split(String.fromCharCode(35))[0] !== expected) throw new Error('Untrusted IPC sender.');
         const mutation = /^(instances:(create|delete)|minecraft:(launch|install)|fabric:|mods:(install|setEnabled)|modpacks:install|resourcepacks:install|settings:(java|storage)|files:(delete|write|rename|create))/.test(channel);
         if (mutation && channel !== 'instances:create' && activityBusy()) throw new Error('Wait for active background tasks before modifying instance files.');
         if (mutation && contentBusy())throw new Error('Wait for the content operation to finish.');
@@ -98,7 +98,7 @@ function handle(channel, listener) {
         try {
             if (args.some(arg => typeof arg === 'string' && arg.length > 2 * 1024 * 1024)) throw new Error('Input is too large.');
             if (/^(minecraft:install|mods:install|modpacks:install|resourcepacks:install)$/.test(channel)) {
-                return await trackedActivity({label:channel==='minecraft:install'?'Minecraft installation':`${args[0]?.name || 'Instance'} · ${channel.split(':')[0]}`,kind:'download'},()=>listener(event,...args));
+                return await trackedActivity({label:channel==='minecraft:install'?'Minecraft installation':`${args[0]?.name || 'Instance'} · ${channel.split(':')[0]}`,kind:'download',cancellable:true},()=>listener(event,...args));
             }
             return await listener(event, ...args);
         } catch (error) {
@@ -115,6 +115,8 @@ function gameLog(message) { recentGameLog = (recentGameLog + String(message) + '
 function gameState(state) {
     if(state === 'starting') { recentGameLog = ''; lastLaunchMessage = ''; }
     broadcast('minecraft:state', state);
+    if(state==='running')setDiscordInstance(activeLaunch?.name||'Minecraft');
+    if(['stopped','crashed'].includes(state))setDiscordInstance('');
     if (['stopped', 'crashed'].includes(state)) activeLaunch = null;
     updateLifecycle();
 }
@@ -140,8 +142,9 @@ handle('mods:setEnabled', async (_event, instance, name, enabled) => {
 });
 handle('utilities:run', (_event, action, instance, input) => {
     if((activityBusy() || activeMutations || contentBusy()) && !['servers-list','storage','java','storage-open'].includes(action)) throw new Error('Wait for the current installation or file operation to finish.');
-    const run=()=>runUtility(action, instance, input, { progress: message => broadcast('utilities:progress', message), running: () => launchPending || isMinecraftRunning() });
-    if(['update','project-update'].includes(action))return trackedActivity({label:`${instance?.name || 'Instance'} · mod update`,instanceId:instance?.id,kind:'content'},run);
+    const run=activityProgress=>runUtility(action, instance, input, { progress: message => {broadcast('utilities:progress',message);activityProgress?.(typeof message==='string'?{message}:message);}, running: () => launchPending || isMinecraftRunning() });
+    if(['update','project-update'].includes(action))return trackedActivity({label:`${instance?.name || 'Instance'} · mod update`,instanceId:instance?.id,kind:'content',cancellable:true},run);
+    if(['clone','backup'].includes(action))return trackedActivity({label:action==='clone'?`Clone ${instance?.name||'instance'}`:`Backup ${input?.name||'world'}`,instanceId:instance?.id,kind:'file-copy',cancellable:true},run);
     return run();
 });
 handle('external:open', (_event, value) => {
@@ -159,6 +162,7 @@ handle('updates:open', () => openUpdate());
 handle('updates:download', (_event, format) => downloadUpdate(format));
 handle('updates:folder', () => openUpdateFolder());
 handle('settings:get', () => getSettings());
+handle('settings:privacy', async (_event,input) => {const preferences=await setPrivacyPreferences(input);void configureDiscord(preferences);return preferences;});
 handle('settings:java', () => chooseJava());
 handle('settings:java-reset', () => resetJava());
 handle('settings:storage', () => chooseInstanceStorage());
@@ -172,10 +176,6 @@ for (const [channel, action] of [['select', selectMinecraftAccount], ['remove', 
 }
 handle('minecraft-accounts:local', (_event, name) => { appearance.cancel(); return addLocalAccount(name); });
 handle('minecraft:status', () => ({ state: getMinecraftState(), lastError: lastLaunchMessage, ...activeLaunch }));
-// Fixed-purpose Supabase session storage. Minecraft credentials never use this IPC.
-handle('social-session:read', () => readSecure('supabase-session'));
-handle('social-session:write', (_event, value) => { if (typeof value !== 'string' || value.length > 131072) throw new Error('Invalid social session.'); return writeSecure('supabase-session', value); });
-
 const primaryInstance = app.requestSingleInstanceLock();
 if (!primaryInstance) app.quit();
 app.on('second-instance', (_event, argv) => {
@@ -187,9 +187,7 @@ initializeLifecycle({ createWindow, icon: path.join(__dirname, '../public/novex.
 
 
 
-/*
- * ESCAPE HTML
- */
+
 
 function escapeHtml(value) {
 
@@ -200,16 +198,14 @@ function escapeHtml(value) {
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
-            "'": "&#39;"
+            "'": "&apos;"
         }[character])
     );
 
 }
 
 
-/*
- * CREATE MINECRAFT CONSOLE
- */
+
 
 function createConsoleWindow(
     instanceName = "Minecraft"
@@ -250,7 +246,7 @@ function createConsoleWindow(
                 `Minecraft Console — ${instanceName}`,
 
             backgroundColor:
-                "#090a0b",
+                "rgb(9, 10, 11)",
 
             autoHideMenuBar:
                 true,
@@ -299,9 +295,9 @@ body {
 
     margin: 0;
 
-    background: #090a0b;
+    background: rgb(9, 10, 11);
 
-    color: #e7e8ea;
+    color: rgb(231, 232, 234);
 
     font-family:
         Inter,
@@ -335,10 +331,10 @@ body {
     padding: 0 18px;
 
     border-bottom:
-        1px solid #24272b;
+        1px solid rgb(36, 39, 43);
 
     background:
-        #101214;
+        rgb(16, 18, 20);
 
 }
 
@@ -350,7 +346,7 @@ body {
 
     letter-spacing: .16em;
 
-    color: #666b72;
+    color: rgb(102, 107, 114);
 
     text-transform: uppercase;
 
@@ -377,13 +373,13 @@ body {
 .actions button {
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 
     color:
-        #cfd1d4;
+        rgb(207, 209, 212);
 
     border-radius:
         8px;
@@ -399,7 +395,7 @@ body {
 .actions button:hover {
 
     background:
-        #202328;
+        rgb(32, 35, 40);
 
 }
 
@@ -427,7 +423,7 @@ body {
         break-word;
 
     background:
-        #070809;
+        rgb(7, 8, 9);
 
 }
 
@@ -441,28 +437,28 @@ body {
 .normal {
 
     color:
-        #c5c8cc;
+        rgb(197, 200, 204);
 
 }
 
 .warn {
 
     color:
-        #d0bd7c;
+        rgb(208, 189, 124);
 
 }
 
 .error {
 
     color:
-        #df8f8f;
+        rgb(223, 143, 143);
 
 }
 
 .empty {
 
     color:
-        #555a60;
+        rgb(85, 90, 96);
 
 }
 
@@ -484,13 +480,13 @@ body {
         0 16px;
 
     border-top:
-        1px solid #24272b;
+        1px solid rgb(36, 39, 43);
 
     background:
-        #101214;
+        rgb(16, 18, 20);
 
     color:
-        #656a70;
+        rgb(101, 106, 112);
 
     font-size:
         10px;
@@ -527,7 +523,7 @@ body {
 .output::-webkit-scrollbar-thumb {
 
     background:
-        #30343a;
+        rgb(48, 52, 58);
 
     border-radius:
         99px;
@@ -799,9 +795,7 @@ window.novexConsole = {
 }
 
 
-/*
- * SEND LOG TO MINECRAFT CONSOLE
- */
+
 
 function sendConsoleLog(
     message
@@ -825,9 +819,7 @@ function sendConsoleLog(
 }
 
 
-/*
- * CREATE MAIN WINDOW
- */
+
 
 function createWindow() {
 
@@ -858,10 +850,7 @@ function createWindow() {
                 nodeIntegration:
                     false,
 
-                /*
-                 * Required for our
-                 * Electron setup.
-                 */
+
 
                 sandbox:
                     true
@@ -871,10 +860,7 @@ function createWindow() {
         });
 
 
-    /*
-     * Remove Electron's default
-     * File / Edit / View / Window / Help menu.
-     */
+
 
     mainWindow = win;
     trustedContents.add(win.webContents);
@@ -913,9 +899,7 @@ function createWindow() {
 }
 
 
-/*
- * CREATE INSTANCE
- */
+
 
 handle(
 
@@ -936,9 +920,7 @@ handle(
 );
 
 
-/*
- * DELETE INSTANCE
- */
+
 
 handle(
 
@@ -959,9 +941,7 @@ handle(
 );
 
 
-/*
- * GET INSTANCE DIRECTORY
- */
+
 
 handle(
 
@@ -981,9 +961,7 @@ handle(
 );
 
 
-/*
- * OPEN INSTANCE FOLDER
- */
+
 
 handle(
 
@@ -1022,9 +1000,7 @@ handle(
 );
 
 
-/*
- * OPEN MINECRAFT CONSOLE
- */
+
 
 handle(
 
@@ -1047,9 +1023,7 @@ handle(
 );
 
 
-/*
- * CLOSE MINECRAFT CONSOLE
- */
+
 
 handle(
 
@@ -1073,9 +1047,7 @@ handle(
 );
 
 
-/*
- * INSTALL MINECRAFT
- */
+
 
 handle(
 
@@ -1113,10 +1085,7 @@ handle(
 );
 
 
-/*
- * SEND INSTALLATION PROGRESS
- * ELECTRON → REACT
- */
+
 
 function sendInstallProgress(
 
@@ -1146,9 +1115,7 @@ function sendInstallProgress(
 }
 
 
-/*
- * LAUNCH MINECRAFT
- */
+
 
 handle('minecraft:launch', async (_event, options) => {
     if (launchPending || isMinecraftRunning()) throw new Error('Minecraft is already starting or running.');
@@ -1161,18 +1128,19 @@ handle('minecraft:launch', async (_event, options) => {
         phase = 'resolve-launch-identity';
         identity = await getLaunchIdentity();
         phase = 'prepare-and-spawn';
-        activeLaunch = { instanceDirectory: validated.instanceDirectory, instanceId: typeof options.instanceId === 'string' ? options.instanceId : null, accountId: identity.accountId };
-        const result = await launchMinecraft({ ...validated, ...identity, onLog: gameLog, onState: gameState });
+        activeLaunch = { name:String(options.name||options.instanceName||path.basename(validated.instanceDirectory).replace(/-[a-f0-9]{8}-[a-f0-9-]{27}$/i,'')).slice(0,90), instanceDirectory: validated.instanceDirectory, instanceId: typeof options.instanceId === 'string' ? options.instanceId : null, accountId: identity.accountId };
+        const playtime=await createPlaytimeContext(activeLaunch.instanceId,identity.accountId,validated.version);
+        const result = await launchMinecraft({ ...validated, ...identity, playtime, onLog: gameLog, onState: gameState });
         const behavior=(await getSettings()).launchBehavior;
         if(behavior==='minimize')mainWindow?.minimize();
         if(behavior==='hide')mainWindow?.hide();
         return result;
     } catch (error) {
         activeLaunch = null;
-        // Account code already converts MSAL response errors to curated messages.
+
         const safeError = launchDiagnostics.describeError(error,[identity?.accessToken]);
         await minecraftDiagnostic(JSON.stringify({stage:'minecraft:launch',phase,error:safeError}));
-        // Return a sanitized, useful message; the full exception stays in the log.
+
         const safe = new Error(safeError.message || 'Minecraft could not start. See Novex logs.');
         safe.code = error.code;
         throw safe;
@@ -1181,15 +1149,11 @@ handle('minecraft:launch', async (_event, options) => {
 });
 
 
-/*
- * STOP MINECRAFT
- */
+
 
 handle('minecraft:stop', () => stopMinecraft(gameLog, gameState));
 
-/*
- * CANCEL MINECRAFT INSTALLATION
- */
+
 
 handle(
 
@@ -1204,9 +1168,7 @@ handle(
 );
 
 
-/*
- * CHECK IF MINECRAFT IS RUNNING
- */
+
 
 handle(
 
@@ -1221,9 +1183,7 @@ handle(
 );
 
 
-/*
- * FILE MANAGER
- */
+
 
 handle(
 
@@ -1397,9 +1357,7 @@ handle(
 );
 
 
-/*
- * MODRINTH MOD INSTALLATION
- */
+
 
 handle(
 
@@ -1440,9 +1398,7 @@ handle(
 );
 
 
-/*
- * INSTALL FAVORITE MODS
- */
+
 
 handle(
 
@@ -1480,9 +1436,7 @@ handle(
 );
 
 
-/*
- * MODPACK INSTALLATION
- */
+
 
 handle(
 
@@ -1519,9 +1473,7 @@ handle(
 );
 
 
-/*
- * RESOURCE PACK INSTALLATION
- */
+
 
 handle(
 
@@ -1561,14 +1513,15 @@ handle(
 );
 
 
-/*
- * APP READY
- */
 
+
+app.on('will-quit',stopDiscord);
 app.whenReady().then(() => {
+    void removeSecure('supabase-session').catch(() => {});
+    void getSettings().then(configureDiscord).catch(()=>{});
     if (!primaryInstance) return;
     initializeUpdates(broadcast);
-    // Register and verify the callback handler immediately before interactive login.
+
 
     createWindow();
 

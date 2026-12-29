@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import {resolveInside} from './pathSafety.js';
 import {secureFetch} from './downloads.js';
 
-// Identify enabled AND disabled JARs by content, never by guessed project names.
+
 export async function identifyInstalledMods(root,folder='mods') {
     if(!['mods','resourcepacks','shaderpacks'].includes(folder))throw new Error('Invalid content folder.');
     const directory=resolveInside(root,folder);

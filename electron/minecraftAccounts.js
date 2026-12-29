@@ -51,7 +51,7 @@ async function exclusive(work) {
     catch (error) {
         if (controller.signal.aborted) throw new Error('Microsoft sign-in cancelled.');
         if (error instanceof AuthError) { void diagnostic(error); throw new Error(error.message); }
-        // MSAL errors can contain request metadata. Only expose curated error codes.
+
         if (error.errorCode) {
             void diagnostic({ stage: 'Microsoft', serviceCode: error.errorCode });
             if (error.errorCode === 'invalid_scope') throw new Error('Microsoft rejected Novex’s Xbox sign-in permissions (invalid_scope). Use the latest Novex build and sign in again with the personal Microsoft account that owns Minecraft.');
@@ -96,7 +96,7 @@ export function loginMicrosoft(progress = () => {}) {
             const abort = () => { clearTimeout(timer); callback = undefined; reject(new Error('Microsoft sign-in cancelled.')); };
             controller.signal.addEventListener('abort', abort, { once: true });
             callback = raw => {
-                // Ignore unsolicited callbacks without consuming the active attempt.
+
                 try { if (new URL(raw).searchParams.get('state') !== pkce.state) return false; } catch { return false; }
                 clearTimeout(timer); controller.signal.removeEventListener('abort', abort); callback = undefined;
                 try { resolve(parseCallback(raw, pkce.state)); } catch (error) { reject(error); }
@@ -138,7 +138,7 @@ export const removeMinecraftAccount = id => exclusive(async () => {
     sessions.delete(id);
     authenticationStatus.delete(id);
     model.accounts = model.accounts.filter(account => account.id !== id);
-    if (model.selectedId === id) model.selectedId = null; // Never silently fall back to a local account.
+    if (model.selectedId === id) model.selectedId = null;
     await save(); return getMinecraftAccounts();
 });
 export const addLocalAccount = username => exclusive(async () => {
@@ -153,13 +153,13 @@ export const getLaunchIdentity = () => exclusive(async controller => {
     const account = model.accounts.find(item => item.id === model.selectedId);
     if (!account) throw new Error('Select a Minecraft account in Settings before playing.');
     if (account.type === 'local') return { username: account.username, uuid: account.uuid, accessToken: '0', userType: 'legacy', accountId: account.id };
-    // Recheck ownership/profile on every authenticated launch; no offline fallback.
+
     const session = await refresh(account.id, controller, () => {});
     return { ...session, accountId: account.id };
 });
 
-// Backend-only appearance access. A valid Minecraft session is reused; renewing
-// it uses the same silent MSAL → Xbox → ownership flow as authenticated launch.
+
+
 export async function assertAppearanceAccount(id) {
     await load();
     if(typeof id!=='string'||!/^[a-f0-9]{32}$/i.test(id)||model.selectedId!==id)throw new Error('Minecraft account changed. Refresh this page.');

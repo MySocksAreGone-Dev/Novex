@@ -117,6 +117,7 @@ export default function NovexSelect({
                 .filter(Boolean)
                 .join(" ")}
         >
+            {label && <span className="novex-select-label" id={`${listId}-label`}>{label}</span>}
             <button
                 ref={triggerRef}
                 aria-label={label}

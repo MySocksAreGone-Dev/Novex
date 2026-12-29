@@ -4,7 +4,7 @@
 
 One Electron/React codebase targets Windows 10/11 x64 and Linux x86_64. Existing application name and user-data paths are retained to avoid orphaning user data. Instance path mappings retain existing folders when names/default storage change. Settings selects Java using a native executable picker and storage using a native directory picker. Java discovery checks JAVA_HOME/JDK_HOME, PATH and common Windows/Linux installations and requires the profile's Java major version.
 
-The original launcher, installer, Modrinth browser, file manager, console, friends/chat and social account services remain. The existing Settings component replaces the old Settings placeholder. Resource-pack and loader paths remain available.
+The launcher uses Electron, React, Vite and TypeScript. Minecraft instances, settings, account references and playtime records are stored locally. The launcher has no Novex account service, Supabase client, cloud profile, social network or remote settings store. Microsoft/Minecraft authentication remains separate from Novex identity and is required only for verified online play.
 
 ### Microsoft accounts
 
@@ -14,7 +14,7 @@ The main process performs Xbox Live → XSTS (RETAIL/Minecraft relying party) �
 
 Account IPC returns username, UUID, skin URL, type, safe authentication status and selection only. Minecraft launch credentials and MSAL cache remain outside React. Local accounts use an explicit offline UUID and no authenticated token; they cannot authenticate to online-mode servers. Removing a selected account clears selection.
 
-Electron safeStorage uses the OS encryption/keyring backend. Linux `basic_text` and `unknown` are refused for persistence. Without a secure backend, new credentials are session-only. Existing encrypted caches require the keyring to unlock. Supabase's existing renderer client still needs its own session at runtime; its persistent cache is encrypted via separate, fixed-purpose IPC. It is not the Minecraft token store.
+Electron safeStorage uses the OS encryption/keyring backend. Linux `basic_text` and `unknown` are refused for persistence. Without a secure backend, new credentials are session-only. Existing encrypted caches require the keyring to unlock. No Novex social session is stored.
 
 ### Process lifecycle
 
@@ -33,7 +33,7 @@ The monitor depends on Electron's RUN_AS_NODE capability. Do not disable the Run
 - Unverified Modrinth files: hashes checked before writes; protected launcher paths excluded from modpack overrides. Minecraft metadata, client/assets/libraries and native downloads use available hashes. HTTPS and redirect limits enforced. A checksum from the same provider verifies integrity, not independent trust in that provider.
 - Installer already executes third-party loader jars and Minecraft mods are executable code. These features remain; users must trust the sources they install. Novex does not sandbox Java mods.
 - Authentication logs use allowlisted diagnostic fields; complete console lines redact the Minecraft launch token. Game/mod-owned logs are outside Novex's complete control.
-- Supabase service role/private keys are rejected from Vite-exposed configuration. Only public URL and publishable/anon key belong in VITE variables.
+- The renderer has no Node.js integration and uses a sandboxed, context-isolated preload with narrow IPC methods.
 - No source-integrated analytics, crash-upload or billing system was found. This change adds explicit GitHub release checks and a download link, with no automatic execution. Third-party libraries/services can have their own behavior.
 - Dependency audit advisories found during installation were patched with compatible updates. See validation report for final audit status.
 
@@ -42,9 +42,8 @@ The monitor depends on Electron's RUN_AS_NODE capability. Do not disable the Run
 1. **Microsoft Entra:** retain public-client configuration, client ID and exact redirect. No secret is needed. Verify consent to XboxLive.signin/offline_access and test a personal Microsoft account that owns Java. Minecraft sign-in targets personal Microsoft accounts for Xbox; the Entra registration can continue supporting both account types.
 2. **Minecraft Services:** approval/allowlisting of this application's ID has not been verified. If the service rejects it, contact Minecraft's application approval/support process. Do not replace the client ID with another launcher's ID.
 3. **Linux browser callback:** DEB/RPM install desktop protocol metadata. Before interactive sign-in, Novex writes a per-user novex-auth.desktop entry and verifies the xdg-mime association. AppImage uses the persistent APPIMAGE executable path, never its temporary mount. Development uses the Electron executable plus project path. No alternate redirect or manual token entry is added. Use a desktop with Secret Service or KWallet unlocked for persistent authentication.
-4. **Supabase:** configure the public build-time URL/key. Inspect the deployed RLS, function grants, schema and retention rules. The Home/admin migration is provided and tested locally, but was not applied to the live project. No live backend policy changes were made. Define account-deletion/support procedures; there is no self-service server-account deletion in this source.
-5. **Legal:** complete operator identity, contact, jurisdiction/legal bases, hosting/transfers, retention, minors and moderation procedures. Review all initial drafts professionally as appropriate. The remote repository’s MIT LICENSE is preserved; dependency notices are separate.
-6. **SignPath/signing:** confirm repository ownership, product/license identity, reviewed legal contact and reproducible CI artifacts. Obtain actual SignPath credentials/certificate policy separately and store private values as GitHub Secrets. Real CSC_LINK/CSC_KEY_PASSWORD secrets can configure electron-builder signing; no fake certificate is present. Explicit tag builds prepare a draft release for review.
+4. **Legal:** complete operator identity, contact, jurisdiction, local-data retention and age requirements. Review all initial drafts professionally as appropriate. The remote repository’s MIT LICENSE is preserved; dependency notices are separate.
+5. **SignPath/signing:** confirm repository ownership, product/license identity, reviewed legal contact and reproducible CI artifacts. Obtain actual SignPath credentials/certificate policy separately and store private values as GitHub Secrets. Real CSC_LINK/CSC_KEY_PASSWORD secrets can configure electron-builder signing; no fake certificate is present. Explicit tag builds prepare a draft release for review.
 
 ## Build and CI
 
@@ -64,7 +63,7 @@ On Fedora build hosts, electron-builder’s FPM helper needs `libxcrypt-compat` 
 
 Artifacts go under `release/` and are ignored by Git. DEB/RPM installation may need the distribution's package-manager privileges; an AppImage can run from a user-owned directory. Normal Novex operation and instance storage do not require root. AppImage execution can require distro FUSE support; extracted AppImages are an alternative.
 
-CI validates on Windows/Linux pushes and pull requests. Tag `v0.2.0` builds packages using that version and prepares a draft GitHub release with checksums. The operator must review and publish it before clients can see an update. No release tag is created by this task. Public Supabase configuration can be supplied through CI repository variables/environment as needed; credentials are not embedded in workflow YAML.
+CI validates on Windows/Linux pushes and pull requests. Tag `v0.2.0` builds packages using that version and prepares a draft GitHub release with checksums. The operator must review and publish it before clients can see an update. No Novex backend configuration is required.
 
 Sources: [Microsoft PKCE flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow), [MSAL Node](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-node), [Xbox service authentication](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/s2s-auth-calls/service-authentication/live-website-authentication), [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage), [Minecraft usage guidelines](https://www.minecraft.net/en-us/usage-guidelines).
 
@@ -79,4 +78,4 @@ A localhost alternative was evaluated against Microsoft's desktop guidance. It w
 
 MANUAL TEST REQUIRED: start the rebuilt AppImage or installed RPM, open Settings → Minecraft account → Sign in with Microsoft, finish sign-in and approve the browser's Open Novex prompt. Check that the UI progresses through Microsoft, Xbox Live, XSTS, Minecraft Services, ownership and profile. If it stops, inspect only the stage/status records in novex.log; never share tokens/callback URLs. Confirm username/UUID/skin, restart, refresh and launch a real instance with an owned account; then test online-mode multiplayer. Verify cancellation, accounts without Java, expired credentials and an unavailable keyring. Minecraft Services HTTP 403 is handled as application authorization rejection; only a live response can establish Novex's approval status. Windows and other Linux distributions require their own runtime checks.
 
-See HOME-ADMIN-AND-UPDATES.md for the additive SQL migration, safe admin promotion, Realtime, releases and data preservation.
+User data remains in the operating system application-data directory and instance folders. Back up those folders before changing storage locations or uninstalling.

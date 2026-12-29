@@ -28,6 +28,6 @@ export function initializeActivity() {
 const subscribe=(listener:()=>void)=>{listeners.add(listener);return()=>{listeners.delete(listener);};};
 export function useActivity() {return useSyncExternalStore(subscribe,()=>jobs);}
 export function showActivity() {window.dispatchEvent(new Event('novex-show-activity'));}
-export async function startInstallation(instance:MinecraftInstance,companion=false) {
-    await window.novex.activity.install(instance,companion);updateInstance(instance.id,{status:'installing'});window.dispatchEvent(new Event('novex-instances'));showActivity();
+export async function startInstallation(instance:MinecraftInstance) {
+    await window.novex.activity.install(instance);updateInstance(instance.id,{status:'installing'});window.dispatchEvent(new Event('novex-instances'));showActivity();
 }

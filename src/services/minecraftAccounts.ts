@@ -13,6 +13,7 @@ export interface MinecraftAccountsState {
     busy: boolean;
 }
 export interface LauncherSettings {
+    trackPlaytime:boolean;discordEnabled:boolean;discordApplicationId:string;
     automaticJava:boolean;
     launchBehavior:"keep"|"minimize"|"hide";
     javaPath: string;

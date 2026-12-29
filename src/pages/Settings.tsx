@@ -1,3 +1,4 @@
+import ActivityPrivacy from '../components/ActivityPrivacy';
 import Utilities from "../components/Utilities";
 import { useDialogs } from "../components/Dialogs";
 import NovexSelect from "../components/NovexSelect";
@@ -7,16 +8,27 @@ import LauncherSettings from "../components/LauncherSettings";
 import Legal from "./Legal";
 import { useEffect, useState } from "react";
 
+const themeOptions = [
+    {value:"violet",label:"Violet night"},
+    {value:"midnight",label:"Midnight blue"},
+    {value:"ocean",label:"Deep ocean"},
+    {value:"forest",label:"Forest"},
+    {value:"rose",label:"Rose dusk"},
+    {value:"amber",label:"Amber"},
+    {value:"graphite",label:"Graphite"},
+    {value:"light",label:"Light"},
+    {value:"system",label:"Follow system"}
+];
+function readTheme() {
+    const stored=localStorage.getItem("novex-theme");
+    if(stored==="dark")return "violet";
+    return themeOptions.some(option=>option.value===stored)?stored:"violet";
+}
+
 export default function Settings() {
 
     const { confirm } = useDialogs();
-    const [theme, setTheme] =
-        useState(
-            localStorage.getItem(
-                "novex-theme"
-            ) || "dark"
-        );
-
+    const [theme,setTheme]=useState(readTheme);
     const [showConsole, setShowConsole] =
         useState(
             localStorage.getItem(
@@ -27,16 +39,8 @@ export default function Settings() {
 
     useEffect(() => {
 
-        document.documentElement
-            .setAttribute(
-                "data-theme",
-                theme
-            );
-
-        localStorage.setItem(
-            "novex-theme",
-            theme
-        );
+        document.documentElement.setAttribute("data-theme",theme);
+        localStorage.setItem("novex-theme",theme);
 
     }, [theme]);
 
@@ -74,7 +78,8 @@ export default function Settings() {
             "novex-show-console"
         );
 
-        setTheme("dark");
+        localStorage.setItem("novex-theme","violet");
+        setTheme("violet");
         setShowConsole(true);
 
     }
@@ -100,23 +105,10 @@ export default function Settings() {
 
 
             <MinecraftAccounts />
+            <ActivityPrivacy />
             <LauncherSettings /><Utilities /><UpdateNotice settings />
 
-
-            <section className="card">
-
-                <h2>
-                    Appearance
-                </h2>
-
-                <p>
-                    Choose how Novex looks.
-                </p>
-
-
-                <div className="settings-field"><span>Theme</span><NovexSelect label="Theme" value={theme} onChange={setTheme} options={[{value:'dark',label:'Dark'},{value:'light',label:'Light'},{value:'system',label:'System'}]} /></div>
-
-            </section>
+            <section className="card appearance-settings"><h2>Appearance</h2><p>Choose a complete color theme for the launcher. Your choice stays on this computer.</p><div className="settings-field"><span>Theme</span><NovexSelect label="Theme" value={theme} onChange={setTheme} options={themeOptions} /></div><div className="theme-preview" aria-hidden="true"><span className="theme-preview-sidebar"/><span className="theme-preview-panel"><i/><i/><b/></span><span className="theme-preview-accent"/></div></section>
 
 
             <section className="card">

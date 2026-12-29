@@ -20,38 +20,12 @@ export function getMinecraftState() { return lastState; }
 export function releaseMinecraft() { if (minecraftProcess) { minecraftProcess.unref(); if (minecraftProcess.connected) minecraftProcess.disconnect(); } }
 
 
-/*
- * ============================================================
- * JAVA
- * ============================================================
- */
 
 
 
 
-/*
- * ============================================================
- * INSTALLATION INFO
- * ============================================================
- *
- * Novex stores information about what is installed in:
- *
- * instance/
- *   installation.json
- *
- * Example:
- *
- * {
- *   "minecraftVersion": "1.21.11",
- *   "loader": "fabric",
- *   "loaderVersion": "0.19.3",
- *   "launchVersion": "fabric-loader-0.19.3-1.21.11"
- * }
- *
- * Vanilla simply uses the Minecraft version as launchVersion.
- *
- * ============================================================
- */
+
+
 
 async function readInstallationInfo(instanceDirectory) {
     const installationFile = path.join(
@@ -73,11 +47,7 @@ async function readInstallationInfo(instanceDirectory) {
 }
 
 
-/*
- * ============================================================
- * LIBRARY RULES
- * ============================================================
- */
+
 
 const isLibraryAllowed = rulesAllowed;
 
@@ -270,10 +240,7 @@ async function buildClasspath(
     }
 
 
-    /*
-     * Loader profiles inherit the
-     * actual Minecraft client JAR.
-     */
+
 
     clientVersion ||= versionData.inheritsFrom || versionData.id;
 
@@ -313,11 +280,7 @@ async function buildClasspath(
 }
 
 
-/*
- * ============================================================
- * ARGUMENT VARIABLE REPLACEMENT
- * ============================================================
- */
+
 
 function replaceArgumentVariables(
     argument,
@@ -338,11 +301,7 @@ function replaceArgumentVariables(
 }
 
 
-/*
- * ============================================================
- * ARGUMENT RULES
- * ============================================================
- */
+
 
 const argumentRuleAllowed = rulesAllowed;
 
@@ -409,11 +368,7 @@ function parseMinecraftArguments(
 }
 
 
-/*
- * ============================================================
- * REMOVE DUPLICATE QUICK PLAY OPTIONS
- * ============================================================
- */
+
 
 function removeDuplicateQuickPlayArguments(
     argumentsList
@@ -443,9 +398,7 @@ function removeDuplicateQuickPlayArguments(
 
             if (quickPlayFound) {
 
-                /*
-                 * Remove this option and its value.
-                 */
+
 
                 if (
                     i + 1 <
@@ -467,11 +420,7 @@ function removeDuplicateQuickPlayArguments(
 }
 
 
-/*
- * ============================================================
- * LEGACY ARGUMENTS
- * ============================================================
- */
+
 
 function parseLegacyGameArguments(
     minecraftArguments,
@@ -495,24 +444,14 @@ function parseLegacyGameArguments(
 }
 
 
-/*
- * ============================================================
- * LOAD VERSION PROFILE
- * ============================================================
- */
+
 
 async function loadVersionProfile(
     instanceDirectory,
     version,
     installation
 ) {
-    /*
-     * Prefer the launchVersion saved by the installer.
-     *
-     * Fabric example:
-     *
-     * fabric-loader-0.19.3-1.21.11
-     */
+
 
     const possibleVersions = [];
 
@@ -539,9 +478,7 @@ async function loadVersionProfile(
     }
 
 
-    /*
-     * Remove duplicates.
-     */
+
 
     const uniqueVersions = [
         ...new Set(
@@ -554,8 +491,8 @@ async function loadVersionProfile(
         const profileVersion of uniqueVersions
     ) {
         safeSegment(profileVersion, "launch profile");
-        // A configured loader profile is authoritative: never silently launch vanilla
-        // when its JSON or inherited base profile is missing/corrupt.
+
+
         const profile = await readVersionProfile(instanceDirectory, profileVersion);
         return { ...profile, launchVersion: profileVersion };
 
@@ -568,11 +505,7 @@ async function loadVersionProfile(
 }
 
 
-/*
- * ============================================================
- * LAUNCH MINECRAFT
- * ============================================================
- */
+
 
 export async function launchMinecraft(options) {
     if (preparing || minecraftProcess) throw new Error('Minecraft is already starting or running.');
@@ -580,6 +513,7 @@ export async function launchMinecraft(options) {
     try { return await launchPrepared(options); } finally { preparing = false; }
 }
 async function launchPrepared({
+    playtime,
     instanceDirectory,
     version,
     loader = "vanilla",
@@ -612,11 +546,7 @@ async function launchPrepared({
     }
 
 
-    /*
-     * ========================================================
-     * INSTALLATION INFO
-     * ========================================================
-     */
+
 
     onLog?.(`[Novex] Preparing launch: ${JSON.stringify({platform:process.platform,version,loader,instanceDirectory, libraries:path.join(instanceDirectory,'libraries'),assets:path.join(instanceDirectory,'assets'),natives:path.join(instanceDirectory,'natives')})}`);
     const installState = await readInstallState(instanceDirectory);
@@ -627,10 +557,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * The installation file is optional for
-     * vanilla, but recommended.
-     */
+
 
     const originalState = onState;
     onState = state => { lastState = state; originalState?.(state); };
@@ -645,11 +572,7 @@ async function launchPrepared({
         "vanilla";
 
 
-    /*
-     * ========================================================
-     * LOAD CORRECT PROFILE
-     * ========================================================
-     */
+
 
     const {
         data: versionData,
@@ -663,11 +586,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * ========================================================
-     * CLASSPATH
-     * ========================================================
-     */
+
 
     onLog?.(`[Novex] Resolved profile: ${JSON.stringify({launchVersion,clientVersion,mainClass:versionData.mainClass,requiredJava:versionData.javaVersion?.majorVersion || 8,loaderVersion:installation?.loaderVersion})}`);
     await repairMinecraftLibraries(versionData, instanceDirectory, onLog);
@@ -678,11 +597,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * ========================================================
-     * DIRECTORIES
-     * ========================================================
-     */
+
 
     const nativesDirectory =
         path.join(
@@ -697,11 +612,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * ========================================================
-     * MINECRAFT VARIABLES
-     * ========================================================
-     */
+
 
     const argumentValues = {
         natives_directory: nativesDirectory,
@@ -749,13 +660,9 @@ async function launchPrepared({
     };
 
 
-    /*
-     * ========================================================
-     * JVM ARGUMENTS
-     * ========================================================
-     */
 
-    // Redact before any renderer or secondary-console delivery.
+
+
     const originalLog = onLog;
     onLog = message => originalLog?.(redact(message, [accessToken]));
     let jvmArguments = [];
@@ -776,16 +683,12 @@ async function launchPrepared({
     }
 
 
-    /*
-     * Native library path.
-     */
+
 
     if (!jvmArguments.some(arg => arg.startsWith('-Djava.library.path='))) jvmArguments.push(`-Djava.library.path=${nativesDirectory}`);
 
 
-    /*
-     * Novex memory settings.
-     */
+
 
     const heapMiB=await readMemory(instanceDirectory);
     jvmArguments.push(`-Xms${Math.min(1024,heapMiB)}M`);
@@ -795,18 +698,12 @@ async function launchPrepared({
     );
 
 
-    /*
-     * Classpath.
-     */
+
 
     if (!jvmArguments.includes("-cp") && !jvmArguments.includes("-classpath")) jvmArguments.push("-cp", classpath);
 
 
-    /*
-     * ========================================================
-     * MAIN CLASS
-     * ========================================================
-     */
+
 
     const mainClass =
         versionData.mainClass;
@@ -818,19 +715,12 @@ async function launchPrepared({
     }
 
 
-    /*
-     * ========================================================
-     * GAME ARGUMENTS
-     * ========================================================
-     */
+
 
     let gameArguments = [];
 
 
-    /*
-     * Modern Minecraft.
 
-     */
 
     if (
         Array.isArray(
@@ -847,9 +737,7 @@ async function launchPrepared({
     }
 
 
-    /*
-     * Legacy Minecraft.
-     */
+
 
     if (
         gameArguments.length === 0 &&
@@ -864,11 +752,7 @@ async function launchPrepared({
     }
 
 
-    /*
-     * ========================================================
-     * QUICK PLAY FIX
-     * ========================================================
-     */
+
 
     gameArguments =
         removeDuplicateQuickPlayArguments(
@@ -876,11 +760,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * ========================================================
-     * FALLBACK GAME ARGUMENTS
-     * ========================================================
-     */
+
 
     if (
         !gameArguments.includes(
@@ -961,11 +841,7 @@ async function launchPrepared({
     }
 
 
-    /*
-     * ========================================================
-     * FINAL QUICK PLAY CLEANUP
-     * ========================================================
-     */
+
 
     gameArguments =
         removeDuplicateQuickPlayArguments(
@@ -973,11 +849,7 @@ async function launchPrepared({
         );
 
 
-    /*
-     * ========================================================
-     * FINAL JAVA COMMAND
-     * ========================================================
-     */
+
 
     const requiredJava = versionData.javaVersion?.majorVersion || 8;
     const selectedJava = (await getSettings()).javaPath;
@@ -996,11 +868,7 @@ async function launchPrepared({
     ];
 
 
-    /*
-     * ========================================================
-     * LOGGING
-     * ========================================================
-     */
+
 
     onState?.(
         "starting"
@@ -1039,15 +907,11 @@ async function launchPrepared({
     );
 
 
-    /*
-     * ========================================================
-     * SPAWN
-     * ========================================================
-     */
+
 
     onLog?.(`[Novex] Platform: ${process.platform}; cwd: ${instanceDirectory}; argument characters: ${finalArguments.reduce((size,arg)=>size+arg.length+3, java.length)}`);
     onLog?.(`[Novex] JVM arguments: ${redact(JSON.stringify(jvmArguments), [accessToken])}`);
-    // Mask the positional token before stringifying; never persist launch identity.
+
     const safeGameArguments = gameArguments.map((value,index) => /^(--accessToken|--clientId|--xuid)$/i.test(gameArguments[index-1] || '') ? '[REDACTED]' : value);
     onLog?.(`[Novex] Game arguments: ${redact(JSON.stringify(safeGameArguments), [accessToken])}`);
     const supervisor = spawn(process.execPath, [fileURLToPath(new URL('./gameSupervisor.cjs', import.meta.url))], {
@@ -1075,7 +939,7 @@ async function launchPrepared({
         });
         supervisor.once('error', error => { onLog?.(`[Novex] Monitor spawn exception: ${JSON.stringify(describeError(error,[accessToken]))}`); finish('crashed', `Minecraft process monitor could not start (${error.code || error.name}).`); });
         supervisor.once('exit', () => finish('crashed', '[Novex] Minecraft process monitor exited.'));
-        supervisor.send({ type: 'launch', executable: java, args: finalArguments, cwd: instanceDirectory, secret: accessToken, heapMiB }, error => {
+        supervisor.send({ type: 'launch', executable: java, args: finalArguments, cwd: instanceDirectory, secret: accessToken, heapMiB, playtime }, error => {
             if (error) finish('crashed', 'Minecraft process monitor could not receive launch settings.');
         });
     });

@@ -25,7 +25,7 @@ export async function setModEnabled(root, name, enabled) {
     const source = resolveInside(root, `mods/${name}`);
     const target = resolveInside(root, `mods/${enabled ? name.slice(0,-9) : name+'.disabled'}`);
     if(!(await fs.stat(source)).isFile()) throw new Error('Select a mod file.');
-    // Atomic no-clobber rename using a hard link; never overwrite a sibling JAR.
+
     try { await fs.link(source, target); }
     catch(error) { if(error.code==='EEXIST') throw new Error('The target filename already exists. Neither mod was changed.'); throw error; }
     try { await fs.unlink(source); }

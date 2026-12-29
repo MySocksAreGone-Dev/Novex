@@ -17,8 +17,8 @@ async function bytes(response,limit){
     if(!response.body)throw new Error('Minecraft returned an empty response.');const chunks=[];let size=0;
     for await(const chunk of response.body){size+=chunk.length;if(size>limit)throw new Error('Minecraft returned an oversized response.');chunks.push(chunk);}return Buffer.concat(chunks);
 }
-// All credentials and network mutations remain here in Electron. The renderer
-// can only choose IDs from this account's profile, local library or native picker.
+
+
 export function createMinecraftAppearance({session,assertAccount,rememberProfile,directory,fetcher=fetch,now=Date.now}){
     const cache=new Map(),pending=new Map(),mutating=new Set(),cooldowns=new Map(),lastMutation=new Map(),controllers=new Set(),drafts=new Map();
     const check=async id=>{if(typeof id!=='string'||!UUID.test(id))throw new Error('Select a Microsoft Minecraft account.');await assertAccount(id);};

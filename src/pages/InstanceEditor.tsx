@@ -4,9 +4,10 @@ import { useState } from "react";
 import Mods from "./Mods";
 import Files from "./Files";
 import ResourcePacks from "./ResourcePacks";
+import type { MinecraftInstance } from "../services/instances";
 
 type Props = {
-    instance: any;
+    instance: MinecraftInstance;
     onBack?: () => void;
     onPlay?:()=>void;
     onInstancesChanged?: () => void;
@@ -82,9 +83,7 @@ export default function InstanceEditor({
     return (
         <div className="page instance-editor">
 
-            {/* =================================================
-                INSTANCE HEADER
-               ================================================= */}
+
 
             <div
                 style={{
@@ -106,7 +105,7 @@ export default function InstanceEditor({
                         borderRadius: 9,
                         border: "1px solid rgba(255,255,255,0.10)",
                         background: "rgba(255,255,255,0.045)",
-                        color: "#e8e8eb",
+                        color: "rgb(232, 232, 235)",
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
@@ -145,7 +144,7 @@ export default function InstanceEditor({
                                     "linear-gradient(135deg, rgba(139,92,246,0.18), rgba(124,58,237,0.08))",
                                 border:
                                     "1px solid rgba(139,92,246,0.22)",
-                                color: "#a78bfa",
+                                color: "rgb(167, 139, 250)",
                                 fontSize: 21,
                                 fontWeight: 800,
                                 flexShrink: 0
@@ -166,7 +165,7 @@ export default function InstanceEditor({
                                     margin: 0,
                                     fontSize: 25,
                                     fontWeight: 750,
-                                    color: "#f4f4f6",
+                                    color: "rgb(244, 244, 246)",
                                     letterSpacing: "-0.4px",
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
@@ -181,7 +180,7 @@ export default function InstanceEditor({
                                 style={{
                                     margin: "6px 0 0",
                                     fontSize: 12,
-                                    color: "#7f7f89"
+                                    color: "rgb(127, 127, 137)"
                                 }}
                             >
                                 Minecraft {instance.minecraftVersion}
@@ -196,9 +195,7 @@ export default function InstanceEditor({
                 </div>
 
 
-                {/* =================================================
-                    MODERN INSTANCE TABS
-                   ================================================= */}
+
 
                 <div
                     style={{
@@ -237,8 +234,8 @@ export default function InstanceEditor({
                                         ? "rgba(124,58,237,0.13)"
                                         : "transparent",
                                     color: active
-                                        ? "#c4b5fd"
-                                        : "#85858e",
+                                        ? "rgb(196, 181, 253)"
+                                        : "rgb(133, 133, 142)",
                                     fontSize: 12,
                                     fontWeight: active
                                         ? 650
@@ -260,9 +257,7 @@ export default function InstanceEditor({
             </div>
 
 
-            {/* =================================================
-                TAB CONTENT
-               ================================================= */}
+
 
             <div
                 style={{
@@ -273,7 +268,7 @@ export default function InstanceEditor({
             >
 
                 {(tab === "tools" || tab === "worlds" || tab === "screenshots") && <Utilities key={instance.id+tab} instance={instance} mode={tab} onInstancesChanged={onInstancesChanged} />}
-                {/* MODS */}
+
 
                 {tab === 'overview' && <InstanceOverview instance={instance} onPlay={()=>onPlay?.()} />}
                 {tab === "mods" && (
@@ -283,7 +278,7 @@ export default function InstanceEditor({
                 )}
 
 
-                {/* RESOURCE PACKS */}
+
 
                 {tab === "resourcepacks" && (
                     <ResourcePacks
@@ -292,11 +287,11 @@ export default function InstanceEditor({
                 )}
 
 
-                {/* SHADERS */}
+
 
                 {tab === "shaders" && <><ResourcePacks instance={instance} kind="shader"/><button className="secondary-button" onClick={()=>{setFileDirectory('shaderpacks');setTab('files');}}>Browse Shader Files</button></>}
 
-                {/* FILES */}
+
 
                 {tab === "files" && (
                     <Files key={fileDirectory}
@@ -306,7 +301,7 @@ export default function InstanceEditor({
                 )}
 
 
-                {/* CONFIG */}
+
 
                 {tab === "config" && (
                     <div
@@ -336,7 +331,7 @@ export default function InstanceEditor({
                                     margin:
                                         "8px 0 22px",
                                     color:
-                                        "var(--text-muted, #888)",
+                                        "var(--text-muted, rgb(136, 136, 136))",
                                     fontSize: 13
                                 }}
                             >
@@ -355,7 +350,7 @@ export default function InstanceEditor({
                                         "1px solid rgba(255,255,255,0.10)",
                                     background:
                                         "rgba(255,255,255,0.06)",
-                                    color: "#e8e8eb",
+                                    color: "rgb(232, 232, 235)",
                                     fontSize: 12,
                                     fontWeight: 600,
                                     cursor: "pointer"
@@ -370,7 +365,7 @@ export default function InstanceEditor({
                 )}
 
 
-                {/* INSTANCE SETTINGS */}
+
 
                 {tab === "settings" && (
                     <div
@@ -400,7 +395,7 @@ export default function InstanceEditor({
                                     margin:
                                         "8px 0 25px",
                                     color:
-                                        "var(--text-muted, #888)",
+                                        "var(--text-muted, rgb(136, 136, 136))",
                                     fontSize: 13,
                                     lineHeight: 1.5
                                 }}
@@ -423,7 +418,7 @@ export default function InstanceEditor({
                                     style={{
                                         fontSize: 12,
                                         fontWeight: 600,
-                                        color: "#a6a6ae"
+                                        color: "rgb(166, 166, 174)"
                                     }}
                                 >
                                     Instance Name
@@ -445,7 +440,7 @@ export default function InstanceEditor({
                                             "1px solid rgba(255,255,255,0.08)",
                                         background:
                                             "rgba(255,255,255,0.035)",
-                                        color: "#e8e8eb",
+                                        color: "rgb(232, 232, 235)",
                                         outline: "none"
                                     }}
                                 />
@@ -456,7 +451,7 @@ export default function InstanceEditor({
                                         marginTop: 10,
                                         fontSize: 12,
                                         fontWeight: 600,
-                                        color: "#a6a6ae"
+                                        color: "rgb(166, 166, 174)"
                                     }}
                                 >
                                     Minecraft Version
@@ -478,7 +473,7 @@ export default function InstanceEditor({
                                             "1px solid rgba(255,255,255,0.08)",
                                         background:
                                             "rgba(255,255,255,0.035)",
-                                        color: "#e8e8eb",
+                                        color: "rgb(232, 232, 235)",
                                         outline: "none"
                                     }}
                                 />
@@ -489,7 +484,7 @@ export default function InstanceEditor({
                                         marginTop: 10,
                                         fontSize: 12,
                                         fontWeight: 600,
-                                        color: "#a6a6ae"
+                                        color: "rgb(166, 166, 174)"
                                     }}
                                 >
                                     Loader
@@ -511,7 +506,7 @@ export default function InstanceEditor({
                                             "1px solid rgba(255,255,255,0.08)",
                                         background:
                                             "rgba(255,255,255,0.035)",
-                                        color: "#e8e8eb",
+                                        color: "rgb(232, 232, 235)",
                                         outline: "none"
                                     }}
                                 />

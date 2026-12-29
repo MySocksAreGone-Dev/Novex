@@ -24,7 +24,7 @@ export default function MinecraftAccounts({ compact = false }: { compact?: boole
     }
     return <section className="card minecraft-accounts">
         <h2>Minecraft account</h2>
-        {!compact && <p>Microsoft accounts authenticate Minecraft. Your Novex account for friends and chat is separate.</p>}
+        {!compact && <p>Microsoft accounts authenticate Minecraft. Offline / Local Accounts are available for local play without ownership verification.</p>}
         <div className="settings-field"><span>Selected account</span><NovexSelect label="Selected Minecraft account" value={state?.selectedId || ''} disabled={busy} placeholder="Select a Minecraft account" options={(state?.accounts || []).map(account => ({ value: account.id, label: `${account.username} — ${account.type === 'local' ? 'Offline / Local Account' : 'Microsoft'}` }))} onChange={value => void perform(() => window.novex.minecraftAccounts.select(value))} /></div>
         {!compact && <>
             {state?.secureStorage === false && <p role="status">Secure desktop storage is unavailable. Authentication stays in memory for this session. Unlock or enable your desktop keyring to remember sign-in securely.</p>}

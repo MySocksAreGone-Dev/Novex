@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {SkinModel} from '../services/appearance';
-// Small, static 2D player previews. No WebGL context or animation loop per card.
+
 export default function AppearancePreview({image,model='classic',cape=false,back=false,label='Skin preview'}:{image?:string;model?:SkinModel;cape?:boolean;back?:boolean;label?:string}){
     const ref=useRef<HTMLCanvasElement>(null),[failed,setFailed]=useState(false);
     useEffect(()=>{

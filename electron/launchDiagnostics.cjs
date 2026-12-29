@@ -1,5 +1,5 @@
-// Shared by the Electron launcher and its Node process monitor. Never serialize
-// whole launch options/errors: they may contain authentication or spawn arguments.
+
+
 function redact(text, secrets = []) {
     let value = String(text ?? '');
     for (const secret of secrets.filter(item => typeof item === 'string' && item.length > 1)) {

@@ -16,20 +16,9 @@ Official documentation checked on 2026-09-17:
 
 These requirements are why live CurseForge integration is deferred. Do not put a key in VITE variables, package.json, Electron main, GitHub build artifacts, downloadable configuration, or a URL query string.
 
-## Exact operator steps
+## Current direction
 
-1. Follow the official application link above and apply for **Novex Client**, with your repository/project details, anticipated requests, all four content types, dependency/modpack installation, and how author distribution opt-outs will be respected.
-2. Describe the proposed server-mediated architecture below and request approval/clarification for metadata forwarding, file streaming, retention, attribution and any monetization (including Novex sponsored slides). Do not assume an API key alone approves every arrangement.
-3. After approval, deploy a Novex-owned HTTPS backend under the approved terms. Store the key in its secret manager/runtime environment **on the server only**. Do not send it to Codex in chat or add it to the desktop repository. Apply rate limits, abuse protection and request/response size limits. Redact authorization headers from backend diagnostics.
-4. Add the approved public service origin to source-controlled Novex configuration, implement the contract below, and run live provider/installer tests before marking CurseForge available in the UI. A public API origin is not a secret; the key is.
-
-## Proposed server/client contract (not deployed)
-
-The backend must be an identified Novex integration, not an anonymous arbitrary proxy. Only fixed project-search, project-details, compatible-files, file-by-ID and approved file-stream operations should exist. Never accept arbitrary upstream URLs. Restrict upstream destinations to documented CurseForge API/CDN hosts; validate each redirect and never forward a credential to another host.
-
-Normalize presentation into `{ provider, projectId, name, description, icon, author, downloads, gameVersions, loaders, type, projectUrl }`. Use namespaced identities such as `modrinth:<id>` and `curseforge:<id>` in any new installed-content records, favorites or update logic. Legacy favorites without a provider remain Modrinth. The current build performs no favorites migration because it stores no CurseForge entries.
-
-Map supported filters using the current official [REST API](https://docs.curseforge.com/rest-api/) game/classes and loader enums. Verify each class/loader against the approved Minecraft endpoint before enabling it. Do not promise client/server or Quilt filters when unavailable. Treat metadata as untrusted plain text/validated HTTPS URLs.
+Novex is local-first and does not operate a remote backend. CurseForge remains unavailable until CurseForge offers an approved integration that can work without a Novex-hosted proxy or a shared desktop API key. Do not add a backend, secret input field, arbitrary proxy, borrowed credentials, HTML scraping or restriction bypass to enable this source.
 
 ## Installation acceptance criteria before enabling
 
@@ -40,4 +29,4 @@ Map supported filters using the current official [REST API](https://docs.cursefo
 - CurseForge modpacks are ZIP manifests, not mod JARs or `.mrpack` files. Validate `manifest.json`, its Minecraft/loader information and every projectID/fileID; resolve referenced files through the authorized API, safely extract overrides, reject traversal/symlinks/protected launcher files, and avoid replacing existing worlds/config without an explicit reviewed install plan.
 - Test revoked/missing keys, author opt-outs, unavailable dependencies, interrupted downloads, corrupted hashes, all content types and Linux/Windows destinations. Add provider labels to every new record and update/favorite path before publishing support.
 
-Until the approval, backend and tests exist, CurseForge remains clearly unavailable. No secret input field or insecure desktop fallback has been added.
+CurseForge remains clearly unavailable. The existing Modrinth browser and installation flow are preserved.

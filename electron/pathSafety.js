@@ -9,8 +9,8 @@ export function safeSegment(value, label = 'name') {
     return value;
 }
 
-// Reject symlinks/junctions in every existing component, including the root.
-// This also covers not-yet-created files; lexical checks alone are insufficient.
+
+
 export function assertNoSymlinks(target) {
     const absolute = path.resolve(target);
     let cursor = path.parse(absolute).root;

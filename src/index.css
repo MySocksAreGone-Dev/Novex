@@ -4,7 +4,7 @@
 
 html,
 body,
-#root {
+[id="root"] {
     width: 100%;
     height: 100%;
     margin: 0;
@@ -21,8 +21,8 @@ body {
         Arial,
         sans-serif;
 
-    background: #08090a;
-    color: #e9eaec;
+    background: rgb(8, 9, 10);
+    color: rgb(233, 234, 236);
 
     overflow: hidden;
 
@@ -49,14 +49,12 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid #777c84;
+    outline: 2px solid rgb(119, 124, 132);
     outline-offset: 2px;
 }
 
 
-/* =========================================================
-   APP
-   ========================================================= */
+
 
 .app-shell {
     width: 100%;
@@ -70,7 +68,7 @@ textarea:focus-visible {
             rgba(255,255,255,.055),
             transparent 32%
         ),
-        #08090a;
+        rgb(8, 9, 10);
 }
 
 .app-main {
@@ -84,9 +82,7 @@ textarea:focus-visible {
 }
 
 
-/* =========================================================
-   SIDEBAR
-   ========================================================= */
+
 
 .sidebar {
     width: 240px;
@@ -102,11 +98,11 @@ textarea:focus-visible {
     background:
         linear-gradient(
             180deg,
-            #111214,
-            #0d0e10
+            rgb(17, 18, 20),
+            rgb(13, 14, 16)
         );
 
-    border-right: 1px solid #22252a;
+    border-right: 1px solid rgb(34, 37, 42);
 
     position: relative;
     z-index: 10;
@@ -141,11 +137,11 @@ textarea:focus-visible {
 
     flex: 0 0 39px;
 
-    border: 1px solid #ececed;
+    border: 1px solid rgb(236, 236, 237);
     border-radius: 11px;
 
-    background: #ededee;
-    color: #090a0b;
+    background: rgb(237, 237, 238);
+    color: rgb(9, 10, 11);
 
     font-size: 17px;
     font-weight: 850;
@@ -164,7 +160,7 @@ textarea:focus-visible {
 }
 
 .brand-name {
-    color: #f0f0f1;
+    color: rgb(240, 240, 241);
 
     font-size: 14px;
     font-weight: 850;
@@ -175,7 +171,7 @@ textarea:focus-visible {
 .brand-label {
     margin-top: 3px;
 
-    color: #50545a;
+    color: rgb(80, 84, 90);
 
     font-size: 8px;
     font-weight: 750;
@@ -199,7 +195,7 @@ textarea:focus-visible {
 }
 
 .sidebar-navigation::-webkit-scrollbar-thumb {
-    background: #292c31;
+    background: rgb(41, 44, 49);
     border-radius: 99px;
 }
 
@@ -214,7 +210,7 @@ textarea:focus-visible {
 .sidebar-section-label {
     padding: 0 11px 7px;
 
-    color: #4f5359;
+    color: rgb(79, 83, 89);
 
     font-size: 9px;
     font-weight: 800;
@@ -241,7 +237,7 @@ textarea:focus-visible {
     border-radius: 9px;
 
     background: transparent;
-    color: #73777d;
+    color: rgb(115, 119, 125);
 
     font-size: 12px;
     font-weight: 650;
@@ -255,20 +251,20 @@ textarea:focus-visible {
 }
 
 .sidebar-nav-item:hover {
-    background: #17191c;
-    border-color: #25282d;
-    color: #bfc1c5;
+    background: rgb(23, 25, 28);
+    border-color: rgb(37, 40, 45);
+    color: rgb(191, 193, 197);
 }
 
 .sidebar-nav-item.active {
-    background: #1b1d20;
+    background: rgb(27, 29, 32);
 
-    border-color: #2b2e33;
+    border-color: rgb(43, 46, 51);
 
-    color: #ededee;
+    color: rgb(237, 237, 238);
 
     box-shadow:
-        inset 2px 0 #dfe0e2;
+        inset 2px 0 rgb(223, 224, 226);
 }
 
 .sidebar-nav-icon {
@@ -309,19 +305,19 @@ textarea:focus-visible {
 
     padding: 9px;
 
-    border: 1px solid #272a2f;
+    border: 1px solid rgb(39, 42, 47);
     border-radius: 10px;
 
-    background: #111315;
+    background: rgb(17, 19, 21);
 
-    color: #dfe0e2;
+    color: rgb(223, 224, 226);
 
     text-align: left;
 }
 
 .account-card:hover {
-    background: #17191c;
-    border-color: #34383e;
+    background: rgb(23, 25, 28);
+    border-color: rgb(52, 56, 62);
 }
 
 .account-avatar {
@@ -335,11 +331,11 @@ textarea:focus-visible {
 
     border-radius: 8px;
 
-    background: #22252a;
+    background: rgb(34, 37, 42);
 
-    border: 1px solid #34373d;
+    border: 1px solid rgb(52, 55, 61);
 
-    color: #d8dade;
+    color: rgb(216, 218, 222);
 
     font-size: 11px;
     font-weight: 800;
@@ -372,7 +368,7 @@ textarea:focus-visible {
 .account-status {
     margin-top: 2px;
 
-    color: #5f6369;
+    color: rgb(95, 99, 105);
 
     font-size: 8px;
 
@@ -383,7 +379,7 @@ textarea:focus-visible {
 }
 
 .account-chevron {
-    color: #62666c;
+    color: rgb(98, 102, 108);
 }
 
 .status-dot {
@@ -394,11 +390,11 @@ textarea:focus-visible {
 
     border-radius: 50%;
 
-    background: #4c5055;
+    background: rgb(76, 80, 85);
 }
 
 .status-dot.online {
-    background: #6fca8a;
+    background: rgb(111, 202, 138);
 
     box-shadow:
         0 0 0 3px
@@ -406,9 +402,7 @@ textarea:focus-visible {
 }
 
 
-/* =========================================================
-   TOPBAR
-   ========================================================= */
+
 
 .topbar {
     height: 68px;
@@ -422,7 +416,7 @@ textarea:focus-visible {
 
     padding: 0 25px;
 
-    border-bottom: 1px solid #202328;
+    border-bottom: 1px solid rgb(32, 35, 40);
 
     background: rgba(
         13,
@@ -437,7 +431,7 @@ textarea:focus-visible {
 }
 
 .topbar-title {
-    color: #ececee;
+    color: rgb(236, 236, 238);
 
     font-size: 14px;
     font-weight: 750;
@@ -446,7 +440,7 @@ textarea:focus-visible {
 .topbar-description {
     margin-top: 3px;
 
-    color: #55595f;
+    color: rgb(85, 89, 95);
 
     font-size: 9px;
 }
@@ -466,20 +460,18 @@ textarea:focus-visible {
 
     padding: 7px 10px;
 
-    border: 1px solid #292c31;
+    border: 1px solid rgb(41, 44, 49);
     border-radius: 8px;
 
-    color: #73777d;
+    color: rgb(115, 119, 125);
 
     font-size: 9px;
 
-    background: #121416;
+    background: rgb(18, 20, 22);
 }
 
 
-/* =========================================================
-   CONTENT
-   ========================================================= */
+
 
 .content {
     flex: 1;
@@ -495,7 +487,7 @@ textarea:focus-visible {
 }
 
 .content::-webkit-scrollbar-thumb {
-    background: #292c31;
+    background: rgb(41, 44, 49);
     border-radius: 99px;
 }
 
@@ -523,7 +515,7 @@ textarea:focus-visible {
     margin:
         5px 0 7px;
 
-    color: #f0f0f1;
+    color: rgb(240, 240, 241);
 
     font-size: 28px;
     font-weight: 800;
@@ -534,7 +526,7 @@ textarea:focus-visible {
 .page-header p {
     margin: 0;
 
-    color: #696d73;
+    color: rgb(105, 109, 115);
 
     font-size: 12px;
 
@@ -542,7 +534,7 @@ textarea:focus-visible {
 }
 
 .eyebrow {
-    color: #565a60;
+    color: rgb(86, 90, 96);
 
     font-size: 9px;
     font-weight: 800;
@@ -553,9 +545,7 @@ textarea:focus-visible {
 }
 
 
-/* =========================================================
-   BUTTONS
-   ========================================================= */
+
 
 .primary-button,
 .secondary-button,
@@ -584,18 +574,18 @@ textarea:focus-visible {
     padding: 0 14px;
 
     border:
-        1px solid #ececed;
+        1px solid rgb(236, 236, 237);
 
     background:
-        #ececed;
+        rgb(236, 236, 237);
 
     color:
-        #0b0c0d;
+        rgb(11, 12, 13);
 }
 
 .primary-button:hover:not(:disabled) {
     background:
-        #ffffff;
+        rgb(255, 255, 255);
 
     transform:
         translateY(-1px);
@@ -605,42 +595,42 @@ textarea:focus-visible {
     padding: 0 13px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     background:
-        #17191c;
+        rgb(23, 25, 28);
 
     color:
-        #d0d2d5;
+        rgb(208, 210, 213);
 }
 
 .secondary-button:hover:not(:disabled) {
     background:
-        #202328;
+        rgb(32, 35, 40);
 
     border-color:
-        #3b3f45;
+        rgb(59, 63, 69);
 }
 
 .danger-button {
     padding: 0 13px;
 
     border:
-        1px solid #4b2b2d;
+        1px solid rgb(75, 43, 45);
 
     background:
-        #211619;
+        rgb(33, 22, 25);
 
     color:
-        #df999b;
+        rgb(223, 153, 155);
 }
 
 .danger-button:hover:not(:disabled) {
     background:
-        #2b191b;
+        rgb(43, 25, 27);
 
     border-color:
-        #633638;
+        rgb(99, 54, 56);
 }
 
 .text-button {
@@ -652,11 +642,11 @@ textarea:focus-visible {
 
     background: transparent;
 
-    color: #8b8f95;
+    color: rgb(139, 143, 149);
 }
 
 .text-button:hover {
-    color: #dedfe1;
+    color: rgb(222, 223, 225);
 }
 
 .text-button span {
@@ -670,24 +660,22 @@ textarea:focus-visible {
     padding: 0;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     background:
-        #17191c;
+        rgb(23, 25, 28);
 
     color:
-        #cfd1d4;
+        rgb(207, 209, 212);
 }
 
 .icon-button:hover:not(:disabled) {
     background:
-        #202328;
+        rgb(32, 35, 40);
 }
 
 
-/* =========================================================
-   INPUTS
-   ========================================================= */
+
 
 input,
 textarea,
@@ -699,15 +687,15 @@ select {
     padding: 0 12px;
 
     border:
-        1px solid #2b2e33;
+        1px solid rgb(43, 46, 51);
 
     border-radius: 9px;
 
     background:
-        #121416;
+        rgb(18, 20, 22);
 
     color:
-        #ececee;
+        rgb(236, 236, 238);
 
     font-size: 11px;
 
@@ -718,23 +706,23 @@ input:hover,
 textarea:hover,
 select:hover {
     border-color:
-        #393d43;
+        rgb(57, 61, 67);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
     border-color:
-        #555b63;
+        rgb(85, 91, 99);
 
     background:
-        #15171a;
+        rgb(21, 23, 26);
 }
 
 input::placeholder,
 textarea::placeholder {
     color:
-        #51555b;
+        rgb(81, 85, 91);
 }
 
 textarea {
@@ -762,14 +750,12 @@ select {
 }
 
 
-/* =========================================================
-   GENERIC CARDS
-   ========================================================= */
+
 
 .card,
 .editor-panel {
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
@@ -777,8 +763,8 @@ select {
     background:
         linear-gradient(
             145deg,
-            #151719,
-            #101214
+            rgb(21, 23, 25),
+            rgb(16, 18, 20)
         );
 
     box-shadow:
@@ -810,16 +796,16 @@ select {
     padding: 30px;
 
     border:
-        1px dashed #2b2e33;
+        1px dashed rgb(43, 46, 51);
 
     border-radius:
         13px;
 
     background:
-        #101214;
+        rgb(16, 18, 20);
 
     color:
-        #6a6e74;
+        rgb(106, 110, 116);
 
     text-align:
         center;
@@ -831,7 +817,7 @@ select {
         0 0 7px;
 
     color:
-        #dfe0e2;
+        rgb(223, 224, 226);
 }
 
 .empty-state p {
@@ -842,7 +828,7 @@ select {
         500px;
 
     color:
-        #60646a;
+        rgb(96, 100, 106);
 
     font-size:
         11px;
@@ -871,7 +857,7 @@ select {
         34px;
 
     border:
-        1px dashed #2b2e33;
+        1px dashed rgb(43, 46, 51);
 
     border-radius:
         14px;
@@ -882,7 +868,7 @@ select {
             rgba(255,255,255,.025),
             transparent 60%
         ),
-        #101214;
+        rgb(16, 18, 20);
 
     text-align:
         center;
@@ -905,16 +891,16 @@ select {
         13px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         12px;
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 
     color:
-        #858a90;
+        rgb(133, 138, 144);
 
     font-size:
         21px;
@@ -925,7 +911,7 @@ select {
         0;
 
     color:
-        #dedfe1;
+        rgb(222, 223, 225);
 
     font-size:
         15px;
@@ -936,7 +922,7 @@ select {
         7px 0 17px;
 
     color:
-        #62666c;
+        rgb(98, 102, 108);
 
     font-size:
         11px;
@@ -959,16 +945,16 @@ select {
         16px;
 
     border:
-        1px solid #542c2f;
+        1px solid rgb(84, 44, 47);
 
     border-radius:
         9px;
 
     background:
-        #1d1416;
+        rgb(29, 20, 22);
 
     color:
-        #d89195;
+        rgb(216, 145, 149);
 
     font-size:
         11px;
@@ -990,25 +976,23 @@ select {
         11px 13px;
 
     border:
-        1px solid #4b422b;
+        1px solid rgb(75, 66, 43);
 
     border-radius:
         9px;
 
     background:
-        #1c1913;
+        rgb(28, 25, 19);
 
     color:
-        #c9bb85;
+        rgb(201, 187, 133);
 
     font-size:
         11px;
 }
 
 
-/* =========================================================
-   TOOLBARS / SELECT
-   ========================================================= */
+
 
 .content-toolbar {
     display:
@@ -1030,13 +1014,13 @@ select {
         15px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         12px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 }
 
 .toolbar-field {
@@ -1060,7 +1044,7 @@ select {
         7px;
 
     color:
-        #666a70;
+        rgb(102, 106, 112);
 
     font-size:
         9px;
@@ -1094,16 +1078,16 @@ select {
         6px 8px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         7px;
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 
     color:
-        #969aa0;
+        rgb(150, 154, 160);
 
     font-size:
         9px;
@@ -1143,16 +1127,16 @@ select {
         0 12px;
 
     border:
-        1px solid #2d3035;
+        1px solid rgb(45, 48, 53);
 
     border-radius:
         9px;
 
     background:
-        #151719;
+        rgb(21, 23, 25);
 
     color:
-        #dfe0e2;
+        rgb(223, 224, 226);
 
     text-align:
         left;
@@ -1163,19 +1147,19 @@ select {
 
 .novex-select-trigger:hover {
     border-color:
-        #42464d;
+        rgb(66, 70, 77);
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 }
 
 .novex-select-open
 .novex-select-trigger {
     border-color:
-        #555a62;
+        rgb(85, 90, 98);
 
     background:
-        #191b1e;
+        rgb(25, 27, 30);
 }
 
 .novex-select-value,
@@ -1195,12 +1179,12 @@ select {
 
 .novex-select-placeholder {
     color:
-        #62666c;
+        rgb(98, 102, 108);
 }
 
 .novex-select-arrow {
     color:
-        #747980;
+        rgb(116, 121, 128);
 
     font-size:
         15px;
@@ -1244,13 +1228,13 @@ select {
         5px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         10px;
 
     background:
-        #151719;
+        rgb(21, 23, 25);
 
     box-shadow:
         0 18px 40px
@@ -1289,7 +1273,7 @@ select {
         transparent;
 
     color:
-        #aeb1b5;
+        rgb(174, 177, 181);
 
     text-align:
         left;
@@ -1300,28 +1284,28 @@ select {
 
 .novex-select-option:hover:not(:disabled) {
     background:
-        #202328;
+        rgb(32, 35, 40);
 
     color:
-        #ececee;
+        rgb(236, 236, 238);
 }
 
 .novex-select-option.selected {
     background:
-        #1c1f22;
+        rgb(28, 31, 34);
 
     color:
-        #f0f0f1;
+        rgb(240, 240, 241);
 }
 
 .novex-select-option.disabled {
     color:
-        #55595f;
+        rgb(85, 89, 95);
 }
 
 .novex-select-check {
     color:
-        #ececee;
+        rgb(236, 236, 238);
 }
 
 .novex-select-empty {
@@ -1329,7 +1313,7 @@ select {
         13px;
 
     color:
-        #62666c;
+        rgb(98, 102, 108);
 
     font-size:
         10px;
@@ -1345,16 +1329,14 @@ select {
 
 .novex-select-menu::-webkit-scrollbar-thumb {
     background:
-        #353940;
+        rgb(53, 57, 64);
 
     border-radius:
         99px;
 }
 
 
-/* =========================================================
-   HOME
-   ========================================================= */
+
 
 .home {
     width:
@@ -1393,7 +1375,7 @@ select {
         34px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         17px;
@@ -1406,8 +1388,8 @@ select {
         ),
         linear-gradient(
             145deg,
-            #151719,
-            #0f1113
+            rgb(21, 23, 25),
+            rgb(15, 17, 19)
         );
 
     overflow:
@@ -1436,7 +1418,7 @@ select {
         8px 0 11px;
 
     color:
-        #f1f1f2;
+        rgb(241, 241, 242);
 
     font-size:
         39px;
@@ -1450,7 +1432,7 @@ select {
 
 .home-hero h1 span {
     color:
-        #858a91;
+        rgb(133, 138, 145);
 }
 
 .home-hero p {
@@ -1461,7 +1443,7 @@ select {
         0;
 
     color:
-        #6b6f75;
+        rgb(107, 111, 117);
 
     font-size:
         12px;
@@ -1492,7 +1474,7 @@ select {
         19px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         13px;
@@ -1503,7 +1485,7 @@ select {
 
 .home-hero-card-label {
     color:
-        #555960;
+        rgb(85, 89, 96);
 
     font-size:
         8px;
@@ -1523,7 +1505,7 @@ select {
         8px;
 
     color:
-        #eeeef0;
+        rgb(238, 238, 240);
 
     font-size:
         37px;
@@ -1534,7 +1516,7 @@ select {
 
 .home-hero-card > span {
     color:
-        #686c72;
+        rgb(104, 108, 114);
 
     font-size:
         10px;
@@ -1548,7 +1530,7 @@ select {
         20px;
 
     background:
-        #2b2e33;
+        rgb(43, 46, 51);
 }
 
 .section {
@@ -1578,7 +1560,7 @@ select {
         5px 0 0;
 
     color:
-        #e3e4e6;
+        rgb(227, 228, 230);
 
     font-size:
         18px;
@@ -1621,13 +1603,13 @@ select {
         14px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         12px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 
     color:
         inherit;
@@ -1644,10 +1626,10 @@ select {
         translateY(-1px);
 
     border-color:
-        #3a3e44;
+        rgb(58, 62, 68);
 
     background:
-        #16181a;
+        rgb(22, 24, 26);
 }
 
 .home-instance-icon-wrap {
@@ -1679,16 +1661,16 @@ select {
         cover;
 
     border:
-        1px solid #353940;
+        1px solid rgb(53, 57, 64);
 
     border-radius:
         10px;
 
     background:
-        #202328;
+        rgb(32, 35, 40);
 
     color:
-        #aeb1b6;
+        rgb(174, 177, 182);
 
     font-size:
         10px;
@@ -1719,7 +1701,7 @@ select {
         nowrap;
 
     color:
-        #e7e8ea;
+        rgb(231, 232, 234);
 
     font-size:
         12px;
@@ -1730,7 +1712,7 @@ select {
         0 0 8px;
 
     color:
-        #656970;
+        rgb(101, 105, 112);
 
     font-size:
         9px;
@@ -1744,16 +1726,16 @@ select {
         4px 6px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         6px;
 
     color:
-        #9da1a7;
+        rgb(157, 161, 167);
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 
     font-size:
         8px;
@@ -1764,7 +1746,7 @@ select {
 
 .home-instance-arrow {
     color:
-        #555a60;
+        rgb(85, 90, 96);
 
     font-size:
         14px;
@@ -1801,13 +1783,13 @@ select {
         17px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         12px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 
     color:
         inherit;
@@ -1821,10 +1803,10 @@ select {
 
 .feature-card:hover {
     background:
-        #17191c;
+        rgb(23, 25, 28);
 
     border-color:
-        #3a3e44;
+        rgb(58, 62, 68);
 
     transform:
         translateY(-1px);
@@ -1847,16 +1829,16 @@ select {
         0 0 42px;
 
     border:
-        1px solid #33373d;
+        1px solid rgb(51, 55, 61);
 
     border-radius:
         10px;
 
     background:
-        #1a1c1f;
+        rgb(26, 28, 31);
 
     color:
-        #b7bac0;
+        rgb(183, 186, 192);
 
     font-size:
         9px;
@@ -1870,7 +1852,7 @@ select {
         0 0 5px;
 
     color:
-        #e3e4e6;
+        rgb(227, 228, 230);
 
     font-size:
         13px;
@@ -1881,7 +1863,7 @@ select {
         0;
 
     color:
-        #62666c;
+        rgb(98, 102, 108);
 
     font-size:
         10px;
@@ -1895,13 +1877,11 @@ select {
         auto;
 
     color:
-        #555960;
+        rgb(85, 89, 96);
 }
 
 
-/* =========================================================
-   MODS + MODPACKS
-   ========================================================= */
+
 
 .mods-toolbar,
 .modpack-toolbar {
@@ -1933,7 +1913,7 @@ select {
         15px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
@@ -1941,8 +1921,8 @@ select {
     background:
         linear-gradient(
             145deg,
-            #151719,
-            #111315
+            rgb(21, 23, 25),
+            rgb(17, 19, 21)
         );
 
     transition:
@@ -1952,7 +1932,7 @@ select {
 .mod-card:hover,
 .modpack-card:hover {
     border-color:
-        #393d43;
+        rgb(57, 61, 67);
 
     transform:
         translateY(-1px);
@@ -1996,16 +1976,16 @@ select {
         center;
 
     border:
-        1px solid #353940;
+        1px solid rgb(53, 57, 64);
 
     border-radius:
         11px;
 
     background:
-        #1d2024;
+        rgb(29, 32, 36);
 
     color:
-        #aeb2b7;
+        rgb(174, 178, 183);
 
     font-size:
         9px;
@@ -2035,7 +2015,7 @@ select {
         nowrap;
 
     color:
-        #e7e8ea;
+        rgb(231, 232, 234);
 
     font-size:
         13px;
@@ -2044,7 +2024,7 @@ select {
 .mod-card-title span,
 .modpack-card-title span {
     color:
-        #62666c;
+        rgb(98, 102, 108);
 
     font-size:
         9px;
@@ -2059,7 +2039,7 @@ select {
         14px 0;
 
     color:
-        #777b81;
+        rgb(119, 123, 129);
 
     font-size:
         10px;
@@ -2098,13 +2078,13 @@ line-clamp: 2;
         11px;
 
     border-top:
-        1px solid #24272b;
+        1px solid rgb(36, 39, 43);
 }
 
 .mod-downloads,
 .modpack-downloads {
     color:
-        #565b61;
+        rgb(86, 91, 97);
 
     font-size:
         9px;
@@ -2133,10 +2113,10 @@ line-clamp: 2;
         11px;
 
     border:
-        2px solid #292d32;
+        2px solid rgb(41, 45, 50);
 
     border-top-color:
-        #b7bac0;
+        rgb(183, 186, 192);
 
     border-radius:
         50%;
@@ -2156,9 +2136,7 @@ line-clamp: 2;
 }
 
 
-/* =========================================================
-   INSTANCES
-   ========================================================= */
+
 
 .instance-grid {
     display:
@@ -2182,7 +2160,7 @@ line-clamp: 2;
         17px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
@@ -2190,8 +2168,8 @@ line-clamp: 2;
     background:
         linear-gradient(
             145deg,
-            #151719,
-            #111315
+            rgb(21, 23, 25),
+            rgb(17, 19, 21)
         );
 
     box-shadow:
@@ -2204,7 +2182,7 @@ line-clamp: 2;
 
 .instance-card:hover {
     border-color:
-        #3a3e44;
+        rgb(58, 62, 68);
 
     transform:
         translateY(-1px);
@@ -2233,7 +2211,7 @@ line-clamp: 2;
         0 0 58px;
 
     border:
-        1px solid #363a40;
+        1px solid rgb(54, 58, 64);
 
     border-radius:
         12px;
@@ -2249,12 +2227,12 @@ line-clamp: 2;
     background:
         linear-gradient(
             145deg,
-            #25282d,
-            #17191c
+            rgb(37, 40, 45),
+            rgb(23, 25, 28)
         );
 
     color:
-        #bfc2c6;
+        rgb(191, 194, 198);
 
     font-size:
         11px;
@@ -2268,7 +2246,7 @@ line-clamp: 2;
         cover;
 
     background:
-        #17191c;
+        rgb(23, 25, 28);
 }
 
 .instance-info {
@@ -2293,7 +2271,7 @@ line-clamp: 2;
         nowrap;
 
     color:
-        #eeeef0;
+        rgb(238, 238, 240);
 
     font-size:
         14px;
@@ -2313,7 +2291,7 @@ line-clamp: 2;
         nowrap;
 
     color:
-        #676b71;
+        rgb(103, 107, 113);
 
     font-size:
         10px;
@@ -2348,16 +2326,16 @@ line-clamp: 2;
         5px 7px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         6px;
 
     background:
-        #1a1c1f;
+        rgb(26, 28, 31);
 
     color:
-        #b9bdc2;
+        rgb(185, 189, 194);
 
     font-size:
         8px;
@@ -2368,10 +2346,10 @@ line-clamp: 2;
 
 .instance-loader-version {
     color:
-        #666b71;
+        rgb(102, 107, 113);
 
     background:
-        #151719;
+        rgb(21, 23, 25);
 }
 
 .instance-status {
@@ -2388,10 +2366,10 @@ line-clamp: 2;
         6px;
 
     background:
-        #1b1d20;
+        rgb(27, 29, 32);
 
     color:
-        #777b81;
+        rgb(119, 123, 129);
 
     font-size:
         8px;
@@ -2402,7 +2380,7 @@ line-clamp: 2;
 
 .instance-status-running {
     color:
-        #7fca96;
+        rgb(127, 202, 150);
 
     background:
         rgba(89,170,111,.1);
@@ -2411,7 +2389,7 @@ line-clamp: 2;
 .instance-status-starting,
 .instance-status-stopping {
     color:
-        #c5b77b;
+        rgb(197, 183, 123);
 
     background:
         rgba(190,167,82,.1);
@@ -2419,7 +2397,7 @@ line-clamp: 2;
 
 .instance-status-crashed {
     color:
-        #db8888;
+        rgb(219, 136, 136);
 
     background:
         rgba(180,74,74,.1);
@@ -2448,9 +2426,7 @@ line-clamp: 2;
 }
 
 
-/* =========================================================
-   VERSIONS
-   ========================================================= */
+
 
 .latest-version-grid {
     display:
@@ -2483,7 +2459,7 @@ line-clamp: 2;
         18px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
@@ -2491,14 +2467,14 @@ line-clamp: 2;
     background:
         linear-gradient(
             145deg,
-            #16181a,
-            #111315
+            rgb(22, 24, 26),
+            rgb(17, 19, 21)
         );
 }
 
 .latest-version-card span {
     color:
-        #565a60;
+        rgb(86, 90, 96);
 
     font-size:
         8px;
@@ -2515,7 +2491,7 @@ line-clamp: 2;
         11px;
 
     color:
-        #eeeef0;
+        rgb(238, 238, 240);
 
     font-size:
         25px;
@@ -2532,7 +2508,7 @@ line-clamp: 2;
         5px;
 
     color:
-        #5d6167;
+        rgb(93, 97, 103);
 
     font-size:
         9px;
@@ -2551,7 +2527,7 @@ line-clamp: 2;
 
 .version-count {
     color:
-        #555960;
+        rgb(85, 89, 96);
 
     font-size:
         9px;
@@ -2588,13 +2564,13 @@ line-clamp: 2;
         12px;
 
     border:
-        1px solid #282b30;
+        1px solid rgb(40, 43, 48);
 
     border-radius:
         10px;
 
     background:
-        #121416;
+        rgb(18, 20, 22);
 
     transition:
         .15s;
@@ -2602,10 +2578,10 @@ line-clamp: 2;
 
 .version-card:hover {
     background:
-        #17191c;
+        rgb(23, 25, 28);
 
     border-color:
-        #383c42;
+        rgb(56, 60, 66);
 }
 
 .version-card-main {
@@ -2639,16 +2615,16 @@ line-clamp: 2;
         0 0 35px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         8px;
 
     background:
-        #1b1d20;
+        rgb(27, 29, 32);
 
     color:
-        #858a90;
+        rgb(133, 138, 144);
 
     font-size:
         8px;
@@ -2667,7 +2643,7 @@ line-clamp: 2;
         0 0 3px;
 
     color:
-        #dedfe1;
+        rgb(222, 223, 225);
 
     font-size:
         11px;
@@ -2675,7 +2651,7 @@ line-clamp: 2;
 
 .version-info span {
     color:
-        #5d6167;
+        rgb(93, 97, 103);
 
     font-size:
         8px;
@@ -2697,7 +2673,7 @@ line-clamp: 2;
 
 .version-date span {
     color:
-        #4f5358;
+        rgb(79, 83, 88);
 
     font-size:
         7px;
@@ -2708,16 +2684,14 @@ line-clamp: 2;
         3px;
 
     color:
-        #70747a;
+        rgb(112, 116, 122);
 
     font-size:
         8px;
 }
 
 
-/* =========================================================
-   FILES
-   ========================================================= */
+
 
 .files-path-bar {
     display:
@@ -2739,13 +2713,13 @@ line-clamp: 2;
         9px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         11px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 }
 
 .files-path-icon {
@@ -2762,16 +2736,16 @@ line-clamp: 2;
         center;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         7px;
 
     background:
-        #191b1e;
+        rgb(25, 27, 30);
 
     color:
-        #777b81;
+        rgb(119, 123, 129);
 
     font-size:
         11px;
@@ -2791,7 +2765,7 @@ line-clamp: 2;
         nowrap;
 
     color:
-        #8c9096;
+        rgb(140, 144, 150);
 
     font:
         10px/1.4
@@ -2829,13 +2803,13 @@ line-clamp: 2;
         11px;
 
     border:
-        1px solid #282b30;
+        1px solid rgb(40, 43, 48);
 
     border-radius:
         10px;
 
     background:
-        #121416;
+        rgb(18, 20, 22);
 
     transition:
         .15s;
@@ -2843,10 +2817,10 @@ line-clamp: 2;
 
 .file-card:hover {
     border-color:
-        #393d43;
+        rgb(57, 61, 67);
 
     background:
-        #17191c;
+        rgb(23, 25, 28);
 }
 
 .file-icon {
@@ -2866,16 +2840,16 @@ line-clamp: 2;
         0 0 39px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         8px;
 
     background:
-        #1b1d20;
+        rgb(27, 29, 32);
 
     color:
-        #858a90;
+        rgb(133, 138, 144);
 
     font-size:
         7px;
@@ -2906,7 +2880,7 @@ line-clamp: 2;
         nowrap;
 
     color:
-        #dedfe1;
+        rgb(222, 223, 225);
 
     font-size:
         11px;
@@ -2914,7 +2888,7 @@ line-clamp: 2;
 
 .file-info span {
     color:
-        #5d6167;
+        rgb(93, 97, 103);
 
     font-size:
         8px;
@@ -2932,9 +2906,7 @@ line-clamp: 2;
 }
 
 
-/* =========================================================
-   FRIENDS
-   ========================================================= */
+
 
 .social-grid {
     display:
@@ -2961,7 +2933,7 @@ line-clamp: 2;
         0 0 14px;
 
     color:
-        #e1e2e4;
+        rgb(225, 226, 228);
 
     font-size:
         14px;
@@ -2987,7 +2959,7 @@ line-clamp: 2;
         9px 0;
 
     border-bottom:
-        1px solid #24272b;
+        1px solid rgb(36, 39, 43);
 }
 
 .friend-row:last-child {
@@ -3009,7 +2981,7 @@ line-clamp: 2;
         nowrap;
 
     color:
-        #dedfe1;
+        rgb(222, 223, 225);
 
     font-size:
         11px;
@@ -3017,7 +2989,7 @@ line-clamp: 2;
 
 .friend-row span {
     color:
-        #5e6369;
+        rgb(94, 99, 105);
 
     font-size:
         9px;
@@ -3040,13 +3012,13 @@ line-clamp: 2;
         20px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 }
 
 .auth-card
@@ -3056,9 +3028,7 @@ line-clamp: 2;
 }
 
 
-/* =========================================================
-   CHAT
-   ========================================================= */
+
 
 .chat-layout {
     height:
@@ -3092,13 +3062,13 @@ line-clamp: 2;
         8px;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 }
 
 .chat-friends button {
@@ -3124,7 +3094,7 @@ line-clamp: 2;
         transparent;
 
     color:
-        #7e8288;
+        rgb(126, 130, 136);
 
     text-align:
         left;
@@ -3138,21 +3108,21 @@ line-clamp: 2;
 
 .chat-friends button:hover {
     background:
-        #191b1e;
+        rgb(25, 27, 30);
 
     color:
-        #cfd1d4;
+        rgb(207, 209, 212);
 }
 
 .chat-friends button.active {
     border-color:
-        #30343a;
+        rgb(48, 52, 58);
 
     background:
-        #1d2024;
+        rgb(29, 32, 36);
 
     color:
-        #eeeef0;
+        rgb(238, 238, 240);
 }
 
 .chat-panel {
@@ -3172,13 +3142,13 @@ line-clamp: 2;
         0;
 
     border:
-        1px solid #292c31;
+        1px solid rgb(41, 44, 49);
 
     border-radius:
         13px;
 
     background:
-        #111315;
+        rgb(17, 19, 21);
 
     overflow:
         hidden;
@@ -3198,7 +3168,7 @@ line-clamp: 2;
         0 17px;
 
     border-bottom:
-        1px solid #272a2f;
+        1px solid rgb(39, 42, 47);
 }
 
 .chat-header h2 {
@@ -3206,7 +3176,7 @@ line-clamp: 2;
         0;
 
     color:
-        #e4e5e7;
+        rgb(228, 229, 231);
 
     font-size:
         13px;
@@ -3246,16 +3216,16 @@ line-clamp: 2;
         9px 11px;
 
     border:
-        1px solid #292d32;
+        1px solid rgb(41, 45, 50);
 
     border-radius:
         10px 10px 10px 3px;
 
     background:
-        #191b1e;
+        rgb(25, 27, 30);
 
     color:
-        #c9cbcf;
+        rgb(201, 203, 207);
 
     font-size:
         10px;
@@ -3275,10 +3245,10 @@ line-clamp: 2;
         10px 10px 3px 10px;
 
     background:
-        #25282d;
+        rgb(37, 40, 45);
 
     color:
-        #ececee;
+        rgb(236, 236, 238);
 }
 
 .chat-input {
@@ -3292,7 +3262,7 @@ line-clamp: 2;
         12px;
 
     border-top:
-        1px solid #272a2f;
+        1px solid rgb(39, 42, 47);
 }
 
 .chat-input input {
@@ -3317,7 +3287,7 @@ line-clamp: 2;
         center;
 
     color:
-        #696d73;
+        rgb(105, 109, 115);
 
     text-align:
         center;
@@ -3328,7 +3298,7 @@ line-clamp: 2;
         0 0 7px;
 
     color:
-        #e2e3e5;
+        rgb(226, 227, 229);
 }
 
 .placeholder p {
@@ -3340,9 +3310,7 @@ line-clamp: 2;
 }
 
 
-/* =========================================================
-   MODALS
-   ========================================================= */
+
 
 .modal-background {
     position:
@@ -3387,7 +3355,7 @@ line-clamp: 2;
         21px;
 
     border:
-        1px solid #34383e;
+        1px solid rgb(52, 56, 62);
 
     border-radius:
         15px;
@@ -3395,8 +3363,8 @@ line-clamp: 2;
     background:
         linear-gradient(
             145deg,
-            #17191c,
-            #111315
+            rgb(23, 25, 28),
+            rgb(17, 19, 21)
         );
 
     box-shadow:
@@ -3426,7 +3394,7 @@ line-clamp: 2;
         5px 0 0;
 
     color:
-        #eeeeef;
+        rgb(238, 238, 239);
 
     font-size:
         18px;
@@ -3434,7 +3402,7 @@ line-clamp: 2;
 
 .modal > p {
     color:
-        #777b81;
+        rgb(119, 123, 129);
 
     font-size:
         11px;
@@ -3445,12 +3413,12 @@ line-clamp: 2;
 
 .modal-danger {
     border-color:
-        #4b2d30;
+        rgb(75, 45, 48);
 }
 
 .danger-text {
     color:
-        #c47d81 !important;
+        rgb(196, 125, 129) !important;
 }
 
 .form-group {
@@ -3469,7 +3437,7 @@ line-clamp: 2;
 
 .form-group > label {
     color:
-        #7d8187;
+        rgb(125, 129, 135);
 
     font-size:
         9px;
@@ -3499,16 +3467,16 @@ input[type="file"]::file-selector-button {
         6px 8px;
 
     border:
-        1px solid #33373d;
+        1px solid rgb(51, 55, 61);
 
     border-radius:
         6px;
 
     background:
-        #1a1c1f;
+        rgb(26, 28, 31);
 
     color:
-        #c9cbd0;
+        rgb(201, 203, 208);
 
     cursor:
         pointer;
@@ -3525,7 +3493,7 @@ input[type="file"]::file-selector-button {
         cover;
 
     border:
-        1px solid #3a3e44;
+        1px solid rgb(58, 62, 68);
 
     border-radius:
         12px;
@@ -3565,16 +3533,16 @@ input[type="file"]::file-selector-button {
         13px;
 
     border:
-        1px solid #34383e;
+        1px solid rgb(52, 56, 62);
 
     border-radius:
         11px;
 
     background:
-        #1b1d20;
+        rgb(27, 29, 32);
 
     color:
-        #bfc2c7;
+        rgb(191, 194, 199);
 }
 
 .progress-track {
@@ -3591,13 +3559,13 @@ input[type="file"]::file-selector-button {
         18px;
 
     border:
-        1px solid #292d32;
+        1px solid rgb(41, 45, 50);
 
     border-radius:
         99px;
 
     background:
-        #0d0f11;
+        rgb(13, 15, 17);
 }
 
 .progress-bar {
@@ -3608,7 +3576,7 @@ input[type="file"]::file-selector-button {
         99px;
 
     background:
-        #d8d9da;
+        rgb(216, 217, 218);
 
     transition:
         width .2s ease;
@@ -3619,7 +3587,7 @@ input[type="file"]::file-selector-button {
         9px;
 
     color:
-        #a1a5ab;
+        rgb(161, 165, 171);
 
     font-size:
         10px;
@@ -3630,16 +3598,14 @@ input[type="file"]::file-selector-button {
         4px;
 
     color:
-        #565b61;
+        rgb(86, 91, 97);
 
     font-size:
         9px;
 }
 
 
-/* =========================================================
-   EMPTY / INSTANCE EDITOR
-   ========================================================= */
+
 
 .empty-page {
     width:
@@ -3684,22 +3650,20 @@ input[type="file"]::file-selector-button {
         15px;
 
     border:
-        1px solid #30343a;
+        1px solid rgb(48, 52, 58);
 
     border-radius:
         13px;
 
     background:
-        #181a1d;
+        rgb(24, 26, 29);
 
     color:
-        #888c92;
+        rgb(136, 140, 146);
 }
 
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+
 
 @media (max-width: 1050px) {
 
@@ -3880,10 +3844,10 @@ input[type="file"]::file-selector-button {
     }
 
 }
-/* Account/settings/legal additions reuse the existing cards and controls. */
+
 .minecraft-accounts, .launcher-settings, .legal-section { padding: 20px; margin-bottom: 20px; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-.minecraft-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #30343a; }
+.minecraft-account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgb(48, 52, 58); }
 .minecraft-account-row p { margin: 5px 0; }
 .minecraft-head { width: 48px; height: 48px; background-size: 384px; background-position: -48px -48px; image-rendering: pixelated; flex-shrink: 0; }
 .launcher-settings label, .minecraft-accounts label { display: block; margin: 14px 0; }
@@ -3895,47 +3859,47 @@ input[type="file"]::file-selector-button {
 .legal-welcome > label { display: block; margin: 24px 0; }
 .legal-welcome button:disabled { opacity: .4; cursor: not-allowed; }
 .minecraft-accounts button, .launcher-settings button, .legal-section button, .legal-welcome button {
-    padding: 9px 13px; border: 1px solid #34313e; border-radius: 8px;
-    background: #19171f; color: #e7e5ed; font: inherit; cursor: pointer;
+    padding: 9px 13px; border: 1px solid rgb(52, 49, 62); border-radius: 8px;
+    background: rgb(25, 23, 31); color: rgb(231, 229, 237); font: inherit; cursor: pointer;
 }
-.minecraft-accounts button:hover, .launcher-settings button:hover, .legal-section button:hover, .legal-welcome button:hover { border-color: #8b5cf6; background: #25202f; }
+.minecraft-accounts button:hover, .launcher-settings button:hover, .legal-section button:hover, .legal-welcome button:hover { border-color: rgb(139, 92, 246); background: rgb(37, 32, 47); }
 .minecraft-accounts button:disabled, .launcher-settings button:disabled { opacity: .5; cursor: not-allowed; }
-.legal-welcome input[type="checkbox"], .launcher-settings input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: #8b5cf6; flex-shrink: 0; }
+.legal-welcome input[type="checkbox"], .launcher-settings input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: rgb(139, 92, 246); flex-shrink: 0; }
 .legal-welcome > label { display: flex; align-items: center; gap: 12px; line-height: 1.6; }
-.legal-welcome > button { background: #7c3aed; border-color: #8b5cf6; padding: 11px 24px; font-weight: 600; }
-.legal-welcome > p { color: #a6a0b2; line-height: 1.7; }
-.legal-section button[aria-pressed="true"] { background: #312044; border-color: #8b5cf6; }
+.legal-welcome > button { background: rgb(124, 58, 237); border-color: rgb(139, 92, 246); padding: 11px 24px; font-weight: 600; }
+.legal-welcome > p { color: rgb(166, 160, 178); line-height: 1.7; }
+.legal-section button[aria-pressed="true"] { background: rgb(49, 32, 68); border-color: rgb(139, 92, 246); }
 
-/* Home hero keeps the library below it stationary. */
+
 .home-carousel { min-width: 0; }
 .carousel-viewport { overflow: hidden; border-radius: 20px; }
 .carousel-track { display: flex; transition: transform .45s ease; align-items: stretch; }
 .carousel-panel { flex: 0 0 100%; min-width: 0; }
 .carousel-panel > .home-hero { height: 100%; min-height: 330px; box-sizing: border-box; margin: 0; }
 .carousel-controls { display:flex; align-items:center; gap:12px; padding:12px 4px; }
-.carousel-controls button { color:#e7eaf2; background:#171c28; border:1px solid #343d51; border-radius:8px; padding:7px 11px; cursor:pointer; }
-.carousel-status { flex:1; color:#a4aec2; font-size:12px; }
+.carousel-controls button { color:rgb(231, 234, 242); background:rgb(23, 28, 40); border:1px solid rgb(52, 61, 81); border-radius:8px; padding:7px 11px; cursor:pointer; }
+.carousel-status { flex:1; color:rgb(164, 174, 194); font-size:12px; }
 .carousel-dots { display:flex; gap:7px; }
-.carousel-dots button { width:9px; height:9px; padding:0; border-radius:50%; background:#495064; }
-.carousel-dots button[aria-current="true"] { background:#7b8aff; }
+.carousel-dots button { width:9px; height:9px; padding:0; border-radius:50%; background:rgb(73, 80, 100); }
+.carousel-dots button[aria-current="true"] { background:rgb(123, 138, 255); }
 .remote-slide h1 { font-size:clamp(26px,3vw,42px); overflow-wrap:anywhere; }
 .remote-slide .home-hero-copy { flex:1; min-width:0; }
 .remote-slide p { white-space:pre-line; overflow-wrap:anywhere; }
 .slide-image { width:36%; max-height:300px; object-fit:cover; border-radius:16px; }
-.slide-art { width:28%; font-size:100px; font-weight:900; color:#7d8aff; opacity:.3; text-align:center; }
-.sponsored-label { display:inline-block; border:1px solid #a99457; border-radius:6px; padding:5px 9px; color:#daca94; }
+.slide-art { width:28%; font-size:100px; font-weight:900; color:rgb(125, 138, 255); opacity:.3; text-align:center; }
+.sponsored-label { display:inline-block; border:1px solid rgb(169, 148, 87); border-radius:6px; padding:5px 9px; color:rgb(218, 202, 148); }
 .admin-layout { display:grid; grid-template-columns:minmax(200px,1fr) minmax(300px,2fr); gap:20px; }
 .admin-list,.admin-form { padding:20px; }
-.admin-slide-row { width:100%; display:flex; flex-direction:column; gap:6px; text-align:left; padding:14px; margin-top:10px; border:1px solid #303748; background:#171c28; color:#e7eaf2; border-radius:10px; cursor:pointer; }
-.admin-slide-row.selected { border-color:#7b8aff; }
-.admin-slide-row span { color:#a4aec2; font-size:12px; }
+.admin-slide-row { width:100%; display:flex; flex-direction:column; gap:6px; text-align:left; padding:14px; margin-top:10px; border:1px solid rgb(48, 55, 72); background:rgb(23, 28, 40); color:rgb(231, 234, 242); border-radius:10px; cursor:pointer; }
+.admin-slide-row.selected { border-color:rgb(123, 138, 255); }
+.admin-slide-row span { color:rgb(164, 174, 194); font-size:12px; }
 .admin-form label { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
-.admin-form input,.admin-form textarea,.admin-form select { padding:10px; border-radius:8px; border:1px solid #343d51; background:#101522; color:#e7eaf2; width:100%; box-sizing:border-box; }
+.admin-form input,.admin-form textarea,.admin-form select { padding:10px; border-radius:8px; border:1px solid rgb(52, 61, 81); background:rgb(16, 21, 34); color:rgb(231, 234, 242); width:100%; box-sizing:border-box; }
 .admin-form input[type="checkbox"] { width:auto; }
 .admin-inline { display:flex; gap:24px; align-items:center; }
 .admin-home > .home-hero { margin-top:14px; }
-.update-card { padding:20px; margin-bottom:20px; border:1px solid #6c7bef; border-radius:14px; background:rgba(108,123,239,.09); }
-.update-card p { color:#a4aec2; }
+.update-card { padding:20px; margin-bottom:20px; border:1px solid rgb(108, 123, 239); border-radius:14px; background:rgba(108,123,239,.09); }
+.update-card p { color:rgb(164, 174, 194); }
 @media (max-width:850px) { .admin-layout { grid-template-columns:1fr; } .slide-image { width:28%; } .slide-art { display:none; } }
 @media (prefers-reduced-motion:reduce) { .carousel-track { transition:none; } }
 
@@ -3943,21 +3907,21 @@ input[type="file"]::file-selector-button {
 .admin-list { align-self:start; }
 .admin-form input[type="checkbox"] { width:18px; height:18px; min-height:0; padding:0; }
 
-/* Focused consistency fixes; preserve the established dark visual design. */
+
 :root { color-scheme: dark; }
 button, input, textarea, select { font: inherit; }
 button:disabled { cursor: not-allowed; opacity: .5; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid rgb(167, 139, 250); outline-offset: 3px; }
 .settings-field { display: flex; flex-direction: column; gap: 9px; margin: 16px 0; max-width: 580px; }
 .content-source-control { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
 .content-source-control .novex-select { width: 285px; max-width: 100%; }
-.provider-badge { font-size: 11px; padding: 5px 9px; color: #b8b8c2; border: 1px solid #33333c; border-radius: 7px; }
+.provider-badge { font-size: 11px; padding: 5px 9px; color: rgb(184, 184, 194); border: 1px solid rgb(51, 51, 60); border-radius: 7px; }
 .provider-setup { padding: 24px; max-width: 750px; line-height: 1.7; }
-.provider-setup p { color: #b4b4bf; }
+.provider-setup p { color: rgb(180, 180, 191); }
 .novex-select-trigger { min-height: 40px; }
 .novex-select-menu { max-height: 280px; overflow-y: auto; z-index: 40; }
 .novex-select-value, .novex-select-option span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.novex-select-option:focus-visible { background: #292833; outline-offset: -2px; }
+.novex-select-option:focus-visible { background: rgb(41, 40, 51); outline-offset: -2px; }
 .minecraft-account-row > div { min-width: 0; }
 .minecraft-account-row code { overflow-wrap: anywhere; }
 .minecraft-accounts button, .launcher-settings button, .legal-section button, .carousel-controls > button { min-height: 36px; font-size: 13px; border-radius: 9px; }
@@ -3967,6 +3931,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-slide-row strong { overflow-wrap: anywhere; }
 .admin-inline { flex-wrap: wrap; }
 .page > .card { padding: 22px; margin-bottom: 18px; }
-.page > .card > button:not([class]) { padding: 9px 15px; min-height: 38px; border: 1px solid #36363f; background: #222229; color: #eeeeef; border-radius: 9px; }
-.page input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; accent-color: #a78bfa; }
-* { scrollbar-width: thin; scrollbar-color: #383840 #101012; }
+.page > .card > button:not([class]) { padding: 9px 15px; min-height: 38px; border: 1px solid rgb(54, 54, 63); background: rgb(34, 34, 41); color: rgb(238, 238, 239); border-radius: 9px; }
+.page input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; accent-color: rgb(167, 139, 250); }
+* { scrollbar-width: thin; scrollbar-color: rgb(56, 56, 64) rgb(16, 16, 18); }

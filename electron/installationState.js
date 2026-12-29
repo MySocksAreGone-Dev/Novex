@@ -1,10 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { resolveInside } from './pathSafety.js';
+import { atomicWriteFile } from './transfer.js';
 export async function writeInstallState(directory,state) {
     await fs.mkdir(directory,{recursive:true});
     const file=resolveInside(directory,'.novex-install.json');
-    await fs.writeFile(file+'.tmp',JSON.stringify({...state,updatedAt:Date.now()}));await fs.rename(file+'.tmp',file);
+    await atomicWriteFile(file,JSON.stringify({...state,updatedAt:Date.now()}));
 }
 export async function readInstallState(directory) {
     try {const state=JSON.parse(await fs.readFile(resolveInside(directory,'.novex-install.json'),'utf8'));if(state.status==='ready'&&await fs.stat(resolveInside(directory,'.novex-import-pending.json')).catch(()=>null))return {status:'repair',error:'Import content is incomplete. Retry the original import.'};return state;}

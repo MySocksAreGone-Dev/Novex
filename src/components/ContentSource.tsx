@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import NovexSelect from './NovexSelect';
 export type ContentProviderId = 'modrinth' | 'curseforge';
 export type ContentKind = 'mod' | 'modpack' | 'resourcepack' | 'shader';
-// Only the preference is stored. Existing favorites and instance data are untouched.
+
 export default function ContentSource({ kind, children }: { kind: ContentKind; children: ReactNode }) {
     const key = `novex-content-source-${kind}`;
     const [source, setSource] = useState<ContentProviderId>(() => localStorage.getItem(key) === 'curseforge' ? 'curseforge' : 'modrinth');

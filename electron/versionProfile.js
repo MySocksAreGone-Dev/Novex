@@ -3,7 +3,7 @@ import path from 'node:path';
 import {resolveInside, safeSegment} from './pathSafety.js';
 
 function inheritedArguments(parent = [], child = []) {
-    // Older Novex Fabric profiles already contain the vanilla prefix.
+
     if(parent.every((item,index)=>JSON.stringify(item)===JSON.stringify(child[index]))) return child;
     return [...parent,...child];
 }

@@ -1,5 +1,8 @@
 # v0.2.0 release security review
 
+Historical report for the 0.2.0 deployment state. Its remote-service findings
+and recommendations do not describe the current local-first client.
+
 - Scanned current source, ignored local environment configuration, generated frontend, and all 374 reachable Git objects. No privileged credentials found. Public Supabase anon configuration and Microsoft's public application ID are intentional. Token-like test values are synthetic.
 - Reviewed main/preload boundaries, registered instance paths, symlink/traversal checks, OS-backed session storage, argument-array process spawning, and token-redacted diagnostics. Renderer isolation and sandboxing remain enabled; window creation and permissions are denied.
 - Inspected the live Novex Supabase policy/function catalog: all application tables have RLS; ordinary users cannot write admin roles or invoke verified-account linking. Messages require an accepted friendship and the authenticated sender. Home writes require the private admin registry. Synced the older fresh-install SQL with those existing social restrictions and added a database regression test. No production database data or schema was modified.
@@ -11,3 +14,7 @@
 ## Validation
 
 TypeScript, 42 automated tests, production frontend build and Electron syntax checks passed. The packaged Linux application started with isolated test data and its preload IPC worked with Node access disabled in the renderer. Both application archives were checked against current source; the Linux archive's 1,939 files were additionally scanned for credential literals. Linux AppImage, RPM and DEB packages were generated freshly; version and architecture metadata were checked. Local Windows cross-builds failed in Wine, including an isolated-prefix retry; incomplete installers are excluded. The existing native Windows GitHub Actions job is used for the release installer. CI assets must be verified before publishing the draft release.
+# Historical report
+
+This report records the 0.2.0 deployment state. Its remote-service findings and
+recommendations do not describe the current local-first client.

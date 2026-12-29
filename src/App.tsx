@@ -3,11 +3,8 @@ import UpdateNotice from './components/UpdateNotice';
 import InstanceImport from './components/InstanceImport';
 import AccountSwitcher from "./components/AccountSwitcher";
 import ActivityPanel from "./components/ActivityPanel";
-import Utilities from "./components/Utilities";
 import { useDialogs } from "./components/Dialogs";
 import { updateInstance } from "./services/instances";
-import AdminHome from "./pages/AdminHome";
-import { useHomeAdmin } from "./hooks/useHomeAdmin";
 import Settings from "./pages/Settings";
 import { useEffect, useState, type ReactNode } from "react";
 import "./index.css";
@@ -15,10 +12,8 @@ import "./index.css";
 import Instances from "./pages/Instances";
 import Home from "./pages/Home";
 import Mods from "./pages/Mods";
-import Versions from "./pages/Versions";
+
 import Files from "./pages/Files";
-import Friends from "./pages/Friends";
-import Chat from "./pages/Chat";
 import Modpacks from "./pages/Modpacks";
 import InstanceEditor from "./pages/InstanceEditor";
 
@@ -27,35 +22,26 @@ import {
     type MinecraftInstance
 } from "./services/instances";
 
-import {
-    getSession,
-    getProfile,
-    type NovexProfile
-} from "./services/accounts";
 
 
 type Page =
-    | "servers" | "skins" | "capes"
-    | "admin"
+    | "skins" | "capes"
     | "home"
     | "instances"
     | "mods"
     | "modpacks"
     | "files"
-    | "versions"
-    | "friends"
-    | "chat"
+
     | "settings"
     | "instance";
 
 
 function App() {
-    const admin = useHomeAdmin();
     useEffect(()=>{void window.novex.instanceStates(getInstances()).then(states=>{for(const state of states)updateInstance(state.id,{status:state.status});refreshInstances();}).catch(()=>{});},[]);
     const {notice}=useDialogs();
     async function play(instance:MinecraftInstance) {
         try { const instanceDirectory=await window.novex.instances.getDirectory(instance);
-            await window.novex.minecraft.launch({instanceDirectory,version:instance.minecraftVersion,loader:instance.loader,instanceId:instance.id});
+            await window.novex.minecraft.launch({instanceDirectory,version:instance.minecraftVersion,loader:instance.loader,instanceId:instance.id,name:instance.name});
             updateInstance(instance.id,{lastPlayedAt:Date.now()});refreshInstances();
         } catch(error){void notice(error instanceof Error?error.message:'Unable to launch Minecraft.');}
     }
@@ -79,11 +65,6 @@ function App() {
         null
     );
 
-    const [profile, setProfile] =
-        useState<NovexProfile | null>(
-            null
-        );
-
 
     function refreshInstances() {
 
@@ -102,46 +83,6 @@ function App() {
         setPage("instance");
 
     }
-
-
-    useEffect(() => {
-
-        getSession()
-            .then(session => {
-
-                if (!session) {
-
-                    setProfile(null);
-                    return;
-
-                }
-
-                return getProfile(
-                    session.user.id
-                );
-
-            })
-            .then(profile => {
-
-                if (profile !== undefined) {
-
-                    setProfile(profile);
-
-                }
-
-            })
-            .catch(error => {
-
-                console.error(
-                    "Failed to load profile:",
-                    error
-                );
-
-                setProfile(null);
-
-            });
-
-    }, []);
 
 
     function nav(next: Page) {
@@ -180,10 +121,8 @@ function App() {
         description: string;
     }> = {
 
-        servers:{title:"Servers",description:"Your personal server favorites"},
         skins:{title:"Skins",description:"Minecraft appearance"},
         capes:{title:"Capes",description:"Minecraft and Novex capes"},
-        admin: { title: "Admin", description: "Manage Home content" },
         home: {
             title: "Home",
             description: "Welcome back to Novex"
@@ -214,21 +153,6 @@ function App() {
             description: "Manage your Minecraft files"
         },
 
-        versions: {
-            title: "Versions",
-            description: "Minecraft versions and loaders"
-        },
-
-        friends: {
-            title: "Friends",
-            description: "Your Novex social network"
-        },
-
-        chat: {
-            title: "Chat",
-            description: "Messages and conversations"
-        },
-
         settings: {
             title: "Settings",
             description: "Configure your Novex client"
@@ -242,7 +166,7 @@ function App() {
         <div className="app-shell">
             <InstanceImport onChanged={()=>setInstances(getInstances())} />
 
-            {/* SIDEBAR */}
+
 
             <aside className="sidebar">
 
@@ -271,7 +195,6 @@ function App() {
 
 
                 <nav className="sidebar-navigation">
-                    {admin && <NavItem icon={<SettingsIcon />} label="Admin" active={page === "admin"} onClick={() => nav("admin")} />}
 
                     <div className="sidebar-section">
 
@@ -295,8 +218,6 @@ function App() {
                             }
                             onClick={() => nav("instances")}
                         />
-
-                        <NavItem icon={<LayersIcon />} label="Servers" active={page === "servers"} onClick={()=>nav("servers")} />
                     </div>
 
 
@@ -327,38 +248,10 @@ function App() {
                             onClick={() => nav("files")}
                         />
 
-                        <NavItem
-                            icon={<LayersIcon />}
-                            label="Versions"
-                            active={page === "versions"}
-                            onClick={() => nav("versions")}
-                        />
-
                     </div>
 
 
                     <div className="sidebar-section"><div className="sidebar-section-title">Customize</div><NavItem icon={<CubeIcon />} label="Skins" active={page === "skins"} onClick={()=>nav("skins")} /><NavItem icon={<LayersIcon />} label="Capes" active={page === "capes"} onClick={()=>nav("capes")} /></div>
-                    <div className="sidebar-section">
-
-                        <div className="sidebar-section-title">
-                            Social
-                        </div>
-
-                        <NavItem
-                            icon={<UsersIcon />}
-                            label="Friends"
-                            active={page === "friends"}
-                            onClick={() => nav("friends")}
-                        />
-
-                        <NavItem
-                            icon={<ChatIcon />}
-                            label="Chat"
-                            active={page === "chat"}
-                            onClick={() => nav("chat")}
-                        />
-
-                    </div>
 
                 </nav>
 
@@ -380,11 +273,11 @@ function App() {
             </aside>
 
 
-            {/* MAIN */}
+
 
             <div className="app-main">
 
-                {/* TOPBAR */}
+
 
                 <header className="topbar">
 
@@ -417,29 +310,23 @@ function App() {
                 </header>
 
 
-                {/* CONTENT */}
+
 
                 <main className="content">
                     {page!=='settings'&&<UpdateNotice/>}
-                    {page === 'servers' && <Utilities initialSection="servers-list" />}
                     {(page === 'skins' || page === 'capes') && <AppearancePage key={page} kind={page} onManage={()=>nav('settings')}/> }
 
-                    {page === "admin" && (admin ? <AdminHome /> : <p>Admin access is required.</p>)}
 
                     {page === "home" && (
 
                         <Home
                             instances={instances}
-                            username={profile?.username}
                             onPlay={instance=>void play(instance)}
                             onOpenInstances={() =>
                                 nav("instances")
                             }
                             onOpenMods={() =>
                                 nav("mods")
-                            }
-                            onOpenFriends={() =>
-                                nav("friends")
                             }
                             onOpenInstance={
                                 openInstance
@@ -478,6 +365,7 @@ function App() {
                                 onInstancesChanged={
                                     refreshSelectedInstance
                                 }
+                                onPlay={()=>void play(selectedInstance)}
                             />
 
                         ) : (
@@ -516,31 +404,6 @@ function App() {
                     )}
 
 
-                    {page === "versions" && (
-
-                        <Versions />
-
-                    )}
-
-
-                    {page === "friends" && (
-
-                        <Friends
-                            onProfileChanged={
-                                setProfile
-                            }
-                        />
-
-                    )}
-
-
-                    {page === "chat" && (
-
-                        <Chat />
-
-                    )}
-
-
                     {page === "settings" && (
 
                         <Settings />
@@ -558,9 +421,7 @@ function App() {
 }
 
 
-/* =========================================================
-   NAV ITEM
-   ========================================================= */
+
 
 function NavItem({
 
@@ -607,9 +468,7 @@ function NavItem({
 }
 
 
-/* =========================================================
-   EMPTY INSTANCE
-   ========================================================= */
+
 
 function EmptyInstance() {
 
@@ -641,9 +500,7 @@ function EmptyInstance() {
 }
 
 
-/* =========================================================
-   SETTINGS
-   ========================================================= */
+
 
 function Icon({
     children
@@ -740,31 +597,6 @@ function LayersIcon() {
             <path d="m12 3 9 5-9 5-9-5 9-5Z" />
             <path d="m3 12 9 5 9-5" />
             <path d="m3 16 9 5 9-5" />
-        </Icon>
-    );
-
-}
-
-
-function UsersIcon() {
-
-    return (
-        <Icon>
-            <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
-            <circle cx="9.5" cy="7" r="4" />
-            <path d="M21 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </Icon>
-    );
-
-}
-
-
-function ChatIcon() {
-
-    return (
-        <Icon>
-            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5.5a7.5 7.5 0 1 1 16-4Z" />
         </Icon>
     );
 
