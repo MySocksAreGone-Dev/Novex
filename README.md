@@ -1,13 +1,20 @@
-## Source Code & License
+# Novex Client
 
-Novex Client is source-visible but is not open-source software.
+Novex is a Minecraft Java launcher for Windows 10/11 and Linux RPM systems.
+The source is available to inspect. All rights are reserved; see [LICENSE](LICENSE).
 
-The source code is publicly available so users can inspect how Novex works
-and review the project for security and transparency.
+## Download the source
 
-Viewing the source code does not grant permission to copy, modify,
-redistribute, sell, rebrand, or use the code in another project.
+Install Git, Node.js 22 or newer, and npm. Then clone the repository and enter it:
 
-Copyright © 2026 Wild. All Rights Reserved.
+```sh
+git clone https://github.com/MySocksAreGone-Dev/Novex.git
+cd Novex
+npm ci
+```
 
-See [LICENSE](LICENSE) for details.
+## Run or build Novex
+
+Start the app for development with `npm run dev`. Build a Windows 10/11 x64 installer with `npm run dist:win`, or build a Linux x64 RPM with `npm run dist:linux:rpm`. Installers are written to `release/`. Build each installer on its matching operating system. See [docs/BUILDING-RELEASES.md](docs/BUILDING-RELEASES.md) for details.
+
+The source is public for inspection and building for personal use. Redistribution and other use are governed by [LICENSE](LICENSE).
