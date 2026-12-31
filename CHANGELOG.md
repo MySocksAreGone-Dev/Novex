@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.3
 
+- Fixed the Windows installer failing with "Failed to decompress files ...
+  Error opening ZIP file". electron-builder packed the app as a 7z archive
+  while the installer expected a ZIP; differential NSIS packages are now
+  disabled so the embedded archive is a real ZIP (Novex does not use
+  electron-updater, so nothing relied on them).
+- Fixed the release workflow's package audit failing on Windows
+  ("\node_modules" was not found in this archive).
 - Added launcher-signed activation tokens for companion mods. Each Minecraft
   launch gets a fresh Ed25519-signed token, delivered as the
   `novex.launcher.token` JVM property, the `NOVEX_LAUNCHER_TOKEN` environment

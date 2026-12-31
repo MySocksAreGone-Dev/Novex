@@ -21,7 +21,9 @@ for (const archive of packages) {
 
     for (const entry of asar.listPackage(archive)) {
         const name = entry.replaceAll('\\', '/').replace(/^\/+/, '');
-        const archiveName = process.platform === 'win32' ? path.normalize(`/${name}`) : name;
+        // asar resolves names relative to the archive root using the host separator; a leading
+        // separator yields empty path segments on Windows ("\\node_modules" is not found).
+        const archiveName = path.join(...name.split('/'));
         const stat = asar.statFile(archive, archiveName);
         if (stat.files) continue;
 
@@ -54,7 +56,7 @@ for (const archive of packages) {
     for (const name of fs.readdirSync('electron')) {
         if (!/\.(?:js|cjs)$/.test(name)) continue;
         assert.deepEqual(
-            asar.extractFile(archive, process.platform === 'win32' ? path.normalize(`/electron/${name}`) : `electron/${name}`),
+            asar.extractFile(archive, path.join('electron', name)),
             fs.readFileSync(path.join('electron', name)),
             `Stale packaged source: electron/${name}`
         );

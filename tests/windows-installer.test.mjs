@@ -27,3 +27,9 @@ test('running-app detection matches the exact executable path only', () => {
     assert.doesNotMatch(body, /'\$INSTDIR/, 'install path must not be interpolated into PowerShell source');
   }
 });
+
+test('ZIP app package is really a ZIP archive', () => {
+  // electron-builder builds a 7z app package for differential-aware NSIS targets even when useZip
+  // is set, but the installer still unzips it with nsisunz ("Error opening ZIP file").
+  if (pkg.build.nsis.useZip) assert.equal(pkg.build.nsis.differentialPackage, false);
+});
