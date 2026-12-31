@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed the Windows installer saying "Novex Client is running" before Novex
+  was installed, which blocked installation. The installer now only checks for
+  a running Novex when `novex.exe` already exists in the chosen install folder,
+  and only treats a process as Novex when its path is exactly that
+  `novex.exe` (the previous check matched any process under a path starting
+  with the install folder). Upgrades still close a running Novex first.
+
 ## Unreleased — local-first cleanup
 
 - Removed the Novex social account system, friends and chat, remote profiles,
