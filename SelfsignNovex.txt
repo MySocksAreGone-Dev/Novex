@@ -1,0 +1,25 @@
+====================================================
+  HOW TO REMOVE WINDOWS SMARTSCREEN WARNINGS (FREE)
+====================================================
+
+Because Novex Client is an independent project without a paid
+commercial certificate, Windows SmartScreen may warn you when
+opening the .exe for the first time.
+
+You can safely sign Novex Client locally on your own PC in 10 seconds:
+
+1. Download both `Novex-Client-...exe` and `Sign-Novex.bat` into
+   the SAME folder (for example, your Downloads folder).
+2. Double-click `Sign-Novex.bat`.
+   - If Windows shows a popup for the .bat file, click:
+     "More info" -> "Run anyway".
+3. On your first run, Windows will ask if you want to install a
+   local certificate named "NovexClientLocal". Click "Yes".
+4. Once the window says "Success!", close it and launch Novex Client
+   normally without SmartScreen warnings.
+
+UPDATING TO NEW VERSIONS:
+- You only have to accept the certificate popup ONCE.
+- Whenever a new version of Novex Client comes out, drop the new
+  .exe into the same folder as `Sign-Novex.bat` and double-click
+  `Sign-Novex.bat` again.
