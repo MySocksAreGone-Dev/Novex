@@ -46,13 +46,17 @@ process.on('message', async message => {
     if (message.type === 'stop') { stop(); return; }
     if (message.type !== 'launch' || game) return;
     clearTimeout(bootstrap);
-    const { executable, args, cwd, secret } = message;
-    try { game = spawn(executable, args, { cwd, env: { ...process.env, NOVEX_LAUNCHER: 'novex' }, detached: true, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
-    catch(error) { notify({type:'error',code:error.code,error:describeError(error,[secret])}); await flushNotifications(); if(process.connected) process.disconnect(); return; }
+    const { executable, args, cwd, secret, launcherToken } = message;
+    const secrets = [secret, launcherToken];
+    const env = { ...process.env, NOVEX_LAUNCHER: 'novex' };
+    delete env.NOVEX_LAUNCHER_TOKEN;
+    if (typeof launcherToken === 'string' && launcherToken) env.NOVEX_LAUNCHER_TOKEN = launcherToken;
+    try { game = spawn(executable, args, { cwd, env, detached: true, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    catch(error) { notify({type:'error',code:error.code,error:describeError(error,secrets)}); await flushNotifications(); if(process.connected) process.disconnect(); return; }
     streamDrains = [game.stdout, game.stderr].map(stream => new Promise(resolve => {
         stream.setEncoding('utf8');
         let pending = '';
-        const emit = text => notify({ type: 'log', text: redact(text,[secret]) });
+        const emit = text => notify({ type: 'log', text: redact(text,secrets) });
         stream.on('data', chunk => {
             pending += chunk;
             let end;
@@ -63,7 +67,7 @@ process.on('message', async message => {
         stream.once('error', resolve);
     }));
     game.once('spawn', () => {finishPlaytime=recordPlaytime(message.playtime);finishMetrics=monitor(game.pid,cwd,message.heapMiB||4096);notify({ type: 'started', pid: game.pid });});
-    game.once('error', error => notify({ type: 'error', code: error.code, error:describeError(error,[secret]) }));
+    game.once('error', error => notify({ type: 'error', code: error.code, error:describeError(error,secrets) }));
     game.once('exit',()=>{playtimeDone=finishPlaytime?.();});
     game.once('close', async (code, signal) => {
         await playtimeDone;

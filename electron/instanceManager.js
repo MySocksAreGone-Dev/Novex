@@ -3,7 +3,6 @@ import path from "path";
 import { app } from "electron";
 import { getSettings } from "./settings.js";
 import { safeSegment, assertNoSymlinks } from "./pathSafety.js";
-import { atomicWriteFile } from "./transfer.js";
 const issuedDirectories = new Set();
 let registry;
 let registryLoading;
@@ -42,11 +41,6 @@ async function getInstancesDirectory() {
 }
 async function ensureInstancesDirectory() {
     await fs.mkdir(assertNoSymlinks(await getInstancesDirectory()), { recursive: true });
-}
-
-export async function writeNovexMarker(directory) {
-    const root = assertNoSymlinks(directory);
-    await atomicWriteFile(path.join(root, 'novex-launcher.json'), JSON.stringify({ id: 'novex', schemaVersion: 1 }));
 }
 
 function sanitizeName(name) {
@@ -124,8 +118,6 @@ export async function createInstanceDirectory(instance) {
             }
         );
     }
-
-    await writeNovexMarker(instanceDirectory);
 
     await fs.writeFile(
         path.join(

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Added launcher-signed activation tokens for companion mods. Each Minecraft
+  launch gets a fresh Ed25519-signed token, delivered as the
+  `novex.launcher.token` JVM property, the `NOVEX_LAUNCHER_TOKEN` environment
+  variable, and `novex-launcher.json` (`{"token":"..."}`) in the instance
+  folder. The signing key is created on first launch in Novex's app data
+  folder; `npm run launcher:public-key` prints the public key to embed in
+  mods. Spec: `docs/launcher-token.md`; mod guide:
+  `docs/mod-verification-guide.md`.
+- `novex-launcher.json` now holds the token instead of the old
+  `{"id":"novex","schemaVersion":1}` marker. The `novex.launcher.id` property
+  and `NOVEX_LAUNCHER` variable are unchanged.
+
 ## 1.0.2
 
 - Fixed the Windows installer saying "Novex Client is running" before Novex

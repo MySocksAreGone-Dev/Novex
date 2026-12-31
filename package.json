@@ -22,7 +22,8 @@
     "dist:linux": "npm run build && electron-builder --linux AppImage rpm deb --x64 --publish never",
     "dist:linux:appimage": "npm run build && electron-builder --linux AppImage --x64 --publish never",
     "dist:linux:rpm": "npm run build && electron-builder --linux rpm --x64 --publish never",
-    "dist:linux:deb": "npm run build && electron-builder --linux deb --x64 --publish never"
+    "dist:linux:deb": "npm run build && electron-builder --linux deb --x64 --publish never",
+    "launcher:public-key": "node scripts/print-launcher-public-key.mjs"
   },
   "dependencies": {
     "@azure/msal-node": "6.0.1",

@@ -41,9 +41,10 @@ import {
     createInstanceDirectory,
     deleteInstanceDirectory,
     getInstanceDirectory,
-    validateInstanceDirectory,
-    writeNovexMarker
+    validateInstanceDirectory
 } from "./instanceManager.js";
+import { issueLauncherToken } from "./launcherKeys.js";
+import { writeLauncherTokenFile, removeLauncherTokenFile } from "./launcherToken.js";
 
 import {
     installMinecraft,
@@ -1118,6 +1119,21 @@ function sendInstallProgress(
 
 
 
+// Signs a fresh activation token and writes novex-launcher.json. A token failure never blocks
+// playing: the game still starts, and mods that require activation simply will not activate.
+async function prepareLauncherToken(instanceDirectory) {
+    try {
+        const token = await issueLauncherToken({ onCreated: publicKey => gameLog(`[Novex] Created launcher signing key. Public key for mods: ${publicKey}`) });
+        await writeLauncherTokenFile(instanceDirectory, token);
+        return token;
+    } catch (error) {
+        await removeLauncherTokenFile(instanceDirectory).catch(() => {});
+        gameLog('[Novex] Launcher activation token unavailable for this launch.');
+        await minecraftDiagnostic(JSON.stringify({ stage: 'launcher-token', error: launchDiagnostics.describeError(error) }));
+        return null;
+    }
+}
+
 handle('minecraft:launch', async (_event, options) => {
     if (launchPending || isMinecraftRunning()) throw new Error('Minecraft is already starting or running.');
     if (activityBusy()) throw new Error('Wait for active installations to finish before launching Minecraft.');
@@ -1126,13 +1142,12 @@ handle('minecraft:launch', async (_event, options) => {
     let phase = 'validate-instance';
     try {
         const validated = launchOptions(options);
-        await writeNovexMarker(validated.instanceDirectory);
         phase = 'resolve-launch-identity';
         identity = await getLaunchIdentity();
         phase = 'prepare-and-spawn';
         activeLaunch = { name:String(options.name||options.instanceName||path.basename(validated.instanceDirectory).replace(/-[a-f0-9]{8}-[a-f0-9-]{27}$/i,'')).slice(0,90), instanceDirectory: validated.instanceDirectory, instanceId: typeof options.instanceId === 'string' ? options.instanceId : null, accountId: identity.accountId };
         const playtime=await createPlaytimeContext(activeLaunch.instanceId,identity.accountId,validated.version);
-        const result = await launchMinecraft({ ...validated, ...identity, playtime, onLog: gameLog, onState: gameState });
+        const result = await launchMinecraft({ ...validated, ...identity, prepareLauncherToken: () => prepareLauncherToken(validated.instanceDirectory), playtime, onLog: gameLog, onState: gameState });
         const behavior=(await getSettings()).launchBehavior;
         if(behavior==='minimize')mainWindow?.minimize();
         if(behavior==='hide')mainWindow?.hide();

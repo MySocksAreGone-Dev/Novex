@@ -523,6 +523,7 @@ async function launchPrepared({
     accessToken = "0",
     userType = "legacy",
     xuid = "",
+    prepareLauncherToken = null,
     onLog,
     onState
 }) {
@@ -664,7 +665,8 @@ async function launchPrepared({
 
 
     const originalLog = onLog;
-    onLog = message => originalLog?.(redact(message, [accessToken]));
+    let launcherToken = null;
+    onLog = message => originalLog?.(redact(message, [accessToken, launcherToken]));
     let jvmArguments = [];
 
 
@@ -857,6 +859,9 @@ async function launchPrepared({
     const selectedJava = (await getSettings()).javaPath;
     onLog?.(`[Novex] Java requirement: ${requiredJava}; selected: ${selectedJava || '(automatic discovery)'}; profile: ${launchVersion}; loader version: ${installation?.loaderVersion || '(none)'}`);
     const java = (await resolveJava(requiredJava, instanceDirectory, true)).path;
+    // Issued after all downloads/repairs so issuedAt is as close as possible to JVM start.
+    launcherToken = (await prepareLauncherToken?.()) || null;
+    if (launcherToken) jvmArguments.push(`-Dnovex.launcher.token=${launcherToken}`);
 
     if (jvmArguments.some(arg => /\$\{/.test(arg)) || gameArguments.some(arg => /\$\{/.test(arg))) throw new Error('The Minecraft launch profile has unsupported arguments. Repair this instance.');
     const finalArguments = [
@@ -941,7 +946,7 @@ async function launchPrepared({
         });
         supervisor.once('error', error => { onLog?.(`[Novex] Monitor spawn exception: ${JSON.stringify(describeError(error,[accessToken]))}`); finish('crashed', `Minecraft process monitor could not start (${error.code || error.name}).`); });
         supervisor.once('exit', () => finish('crashed', '[Novex] Minecraft process monitor exited.'));
-        supervisor.send({ type: 'launch', executable: java, args: finalArguments, cwd: instanceDirectory, secret: accessToken, heapMiB, playtime }, error => {
+        supervisor.send({ type: 'launch', executable: java, args: finalArguments, cwd: instanceDirectory, secret: accessToken, launcherToken, heapMiB, playtime }, error => {
             if (error) finish('crashed', 'Minecraft process monitor could not receive launch settings.');
         });
     });
