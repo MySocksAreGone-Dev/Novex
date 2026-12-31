@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.4
+
+- Fixed Novex failing to start with "A JavaScript error occurred in the main
+  process ... open EBADF" when `novex.exe` is opened from a Linux desktop
+  through Wine. The app now starts through `electron/bootstrap.js`, which
+  replaces unusable output streams before anything else loads.
+- Fixed the Windows installer reporting that Novex is running, and failing to
+  close it, under Wine. Wine's PowerShell stub reports success for every
+  command, so the installer now needs an explicit answer and otherwise falls
+  back to `tasklist` and `taskkill`. Upgrades from 1.0.3 and earlier under Wine
+  skip the old uninstaller, which has the same fault, and install over it.
+
 ## 1.0.3
 
 - Fixed the Windows installer failing with "Failed to decompress files ...

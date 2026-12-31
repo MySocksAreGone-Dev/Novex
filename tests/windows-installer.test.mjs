@@ -33,3 +33,23 @@ test('ZIP app package is really a ZIP archive', () => {
   // is set, but the installer still unzips it with nsisunz ("Error opening ZIP file").
   if (pkg.build.nsis.useZip) assert.equal(pkg.build.nsis.differentialPackage, false);
 });
+
+test('a PowerShell that always reports success is not mistaken for a running Novex', () => {
+  // Wine's powershell.exe exits 0 for every command, so 0 must never count as an answer.
+  const find = macro('novexFindApp');
+  const command = find.match(/powershell\.exe"[^\n]*/)[0];
+  assert.deepEqual([...command.matchAll(/exit (\d+)/g)].map(match => match[1]), ['10', '11', '12']);
+  assert.match(find, /\$\{If\} \$\{_RETURN\} == 10\s+StrCpy \$\{_RETURN\} 0\s+\$\{ElseIf\} \$\{_RETURN\} == 11\s+StrCpy \$\{_RETURN\} 1\s+\$\{Else\}[\s\S]*tasklist/);
+  assert.match(macro('novexKillApp'), /-ErrorAction Stop [^\n]*exit 10 \} catch \{ exit 12 \}"`\s+Pop \$R2\s+\$\{If\} \$R2 != 10[\s\S]*taskkill/);
+});
+
+test('upgrades skip only the old uninstallers that cannot finish under Wine', () => {
+  const skip = macro('novexSkipBrokenUninstaller');
+  const version = skip.indexOf('${VersionCompare} "$R2" "1.0.4" $R3');
+  const probe = skip.indexOf('-Command "exit 7"');
+  const removal = skip.indexOf('DeleteRegValue');
+  assert.ok(version > 0 && version < probe && probe < removal, 'version and stub checks must guard the removal');
+  assert.equal(skip.match(/Delete|RMDir/g).length, 1, 'only the uninstaller registration is removed');
+  const check = macro('customCheckAppRunning');
+  assert.ok(check.indexOf('novexSkipBrokenUninstaller') > check.lastIndexOf('novexFindApp'), 'runs after Novex is known to be closed');
+});

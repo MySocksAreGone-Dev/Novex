@@ -1,12 +1,12 @@
 {
   "name": "Novex-client",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Novex Client, a Minecraft launcher for managing and launching Minecraft instances.",
   "author": "Wild",
   "homepage": "https://github.com/MySocksAreGone-Dev/Novex",
   "type": "module",
-  "main": "electron/main.js",
+  "main": "electron/bootstrap.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "build": "npm run typecheck && npm run licenses && vite build",

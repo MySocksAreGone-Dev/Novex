@@ -11,13 +11,21 @@
 ; The path is handed to PowerShell through an environment variable, so install
 ; folders containing quotes or other special characters cannot break the command.
 ; The macro is used by both the installer and the uninstaller.
+;
+; PowerShell answers with exit codes 10 (yes) and 11 (no) rather than 0 and 1. Wine's
+; powershell.exe is a stub that exits 0 whatever it is asked, which used to read as
+; "Novex is running" and blocked installs and upgrades on Linux. Any other code means
+; PowerShell gave no answer, so tasklist/taskkill are used instead.
 
 !macro novexFindApp _RETURN
   ; Result: 0 = running, 1 = not running.
-  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "try { $$p = @(Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | Where-Object { $$_.ExecutablePath -and ($$_.ExecutablePath -ieq $$env:NOVEX_APP_EXE) }); if ($$p.Count -gt 0) { exit 0 } else { exit 1 } } catch { exit 2 }"`
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "try { $$p = @(Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | Where-Object { $$_.ExecutablePath -and ($$_.ExecutablePath -ieq $$env:NOVEX_APP_EXE) }); if ($$p.Count -gt 0) { exit 10 } else { exit 11 } } catch { exit 12 }"`
   Pop ${_RETURN}
-  ${If} ${_RETURN} != 0
-  ${AndIf} ${_RETURN} != 1
+  ${If} ${_RETURN} == 10
+    StrCpy ${_RETURN} 0
+  ${ElseIf} ${_RETURN} == 11
+    StrCpy ${_RETURN} 1
+  ${Else}
     ; PowerShell/CIM unavailable: fall back to an exact image-name match for the current user.
     nsExec::Exec `"$SYSDIR\cmd.exe" /C tasklist /FI "USERNAME eq %USERNAME%" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO CSV /NH | "$SYSDIR\findstr.exe" /B /I /C:"\"${APP_EXECUTABLE_FILENAME}\""`
     Pop ${_RETURN}
@@ -28,13 +36,40 @@
 !macroend
 
 !macro novexKillApp
-  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and ($$_.ExecutablePath -ieq $$env:NOVEX_APP_EXE) } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "try { Get-CimInstance -ClassName Win32_Process -ErrorAction Stop | Where-Object { $$_.ExecutablePath -and ($$_.ExecutablePath -ieq $$env:NOVEX_APP_EXE) } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }; exit 10 } catch { exit 12 }"`
   Pop $R2
-  ${If} $R2 != 0
+  ${If} $R2 != 10
     nsExec::Exec `"$SYSDIR\cmd.exe" /C taskkill /F /T /FI "USERNAME eq %USERNAME%" /IM "${APP_EXECUTABLE_FILENAME}"`
     Pop $R2
+    ${If} $R2 != 0
+      ; Wine's taskkill supports neither /T nor /FI.
+      nsExec::Exec `"$SYSDIR\cmd.exe" /C taskkill /F /IM "${APP_EXECUTABLE_FILENAME}"`
+      Pop $R2
+    ${EndIf}
   ${EndIf}
 !macroend
+
+!ifndef BUILD_UNINSTALLER
+  !include "WordFunc.nsh"
+
+  ; An upgrade runs the uninstaller of the installed version first. Up to 1.0.3 that uninstaller
+  ; takes the exit code of Wine's PowerShell stub for "Novex is running" and never finishes, so
+  ; the upgrade fails. In exactly that case, forget the old uninstaller and install over the old
+  ; files; the installer registers its own uninstaller afterwards.
+  !macro novexSkipBrokenUninstaller _ROOT
+    ReadRegStr $R2 ${_ROOT} "${UNINSTALL_REGISTRY_KEY}" DisplayVersion
+    ${If} $R2 != ""
+      ${VersionCompare} "$R2" "1.0.4" $R3
+      ${If} $R3 == 2
+        nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "exit 7"`
+        Pop $R3
+        ${If} $R3 == 0
+          DeleteRegValue ${_ROOT} "${UNINSTALL_REGISTRY_KEY}" UninstallString
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+  !macroend
+!endif
 
 !macro customCheckAppRunning
   ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
@@ -79,4 +114,9 @@
         ${EndIf}
     ${EndIf}
   ${EndIf}
+
+  !ifndef BUILD_UNINSTALLER
+    !insertmacro novexSkipBrokenUninstaller SHELL_CONTEXT
+    !insertmacro novexSkipBrokenUninstaller HKCU
+  !endif
 !macroend
